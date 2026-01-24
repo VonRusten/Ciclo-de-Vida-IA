@@ -1,0 +1,128 @@
+{
+  "timestamp": "2026-01-24T17:18:11.581028",
+  "total_tests": 20,
+  "passed_tests": 19,
+  "success_rate": 95.0,
+  "results": [
+    {
+      "test": "API Health Check",
+      "success": true,
+      "details": "",
+      "timestamp": "2026-01-24T17:17:07.056441"
+    },
+    {
+      "test": "User Registration",
+      "success": true,
+      "details": "",
+      "timestamp": "2026-01-24T17:17:07.773236"
+    },
+    {
+      "test": "Get Current User",
+      "success": true,
+      "details": "",
+      "timestamp": "2026-01-24T17:17:08.139635"
+    },
+    {
+      "test": "Dashboard Stats",
+      "success": true,
+      "details": "",
+      "timestamp": "2026-01-24T17:17:08.832220"
+    },
+    {
+      "test": "Create Use Case",
+      "success": true,
+      "details": "",
+      "timestamp": "2026-01-24T17:17:09.323946"
+    },
+    {
+      "test": "List Use Cases",
+      "success": true,
+      "details": "",
+      "timestamp": "2026-01-24T17:17:09.801732"
+    },
+    {
+      "test": "Get Use Case",
+      "success": true,
+      "details": "",
+      "timestamp": "2026-01-24T17:17:10.286404"
+    },
+    {
+      "test": "Update Use Case",
+      "success": true,
+      "details": "",
+      "timestamp": "2026-01-24T17:17:10.764606"
+    },
+    {
+      "test": "Get Normative Questions",
+      "success": true,
+      "details": "",
+      "timestamp": "2026-01-24T17:17:11.571155"
+    },
+    {
+      "test": "Classify Use Case",
+      "success": true,
+      "details": "",
+      "timestamp": "2026-01-24T17:17:12.089065"
+    },
+    {
+      "test": "Create Risk Assessment",
+      "success": true,
+      "details": "",
+      "timestamp": "2026-01-24T17:17:12.572549"
+    },
+    {
+      "test": "Get Risk Assessment",
+      "success": true,
+      "details": "",
+      "timestamp": "2026-01-24T17:17:12.932718"
+    },
+    {
+      "test": "List Risk Assessments",
+      "success": true,
+      "details": "",
+      "timestamp": "2026-01-24T17:17:13.404506"
+    },
+    {
+      "test": "Create Document",
+      "success": true,
+      "details": "",
+      "timestamp": "2026-01-24T17:17:14.097732"
+    },
+    {
+      "test": "Get Document",
+      "success": true,
+      "details": "",
+      "timestamp": "2026-01-24T17:17:14.457459"
+    },
+    {
+      "test": "List Documents",
+      "success": true,
+      "details": "",
+      "timestamp": "2026-01-24T17:17:14.818804"
+    },
+    {
+      "test": "Generate Document with AI",
+      "success": false,
+      "details": "Exception: HTTPSConnectionPool(host='ai-governance-28.preview.emergentagent.com', port=443): Read timed out. (read timeout=30)",
+      "timestamp": "2026-01-24T17:17:44.873692"
+    },
+    {
+      "test": "List Organizations",
+      "success": true,
+      "details": "",
+      "timestamp": "2026-01-24T17:18:10.275155"
+    },
+    {
+      "test": "Get Audit Logs",
+      "success": true,
+      "details": "",
+      "timestamp": "2026-01-24T17:18:10.769363"
+    },
+    {
+      "test": "Delete Test Use Case",
+      "success": true,
+      "details": "",
+      "timestamp": "2026-01-24T17:18:11.580125"
+    }
+  ]
+}
