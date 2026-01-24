@@ -31,7 +31,10 @@
 
 /* Header */
 .app-header {
-  @apply h-16 glass sticky top-0 z-40 flex items-center justify-between px-6;
+  @apply h-16 sticky top-0 z-40 flex items-center justify-between px-6;
+  background: rgba(9, 9, 11, 0.7);
+  backdrop-filter: blur(24px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
 }
 
 /* Stats cards */
