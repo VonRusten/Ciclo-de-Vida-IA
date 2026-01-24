@@ -1,0 +1,150 @@
+{
+  "brand_identity": {
+    "name": "AIGovOS",
+    "mission": "Operationalize AI Governance with precision and trust.",
+    "archetype": "The Corporate Obsidian (Jewel & Luxury x Swiss High-Contrast)",
+    "emotional_tone": ["Authority", "Precision", "Security", "Trust"],
+    "target_audience": ["Compliance Officers", "Legal Teams", "CDOs", "Auditors"]
+  },
+  "theme": {
+    "mode": "dark",
+    "strategy": "Professional Dark Mode (Zinc/Slate based, not pure black)",
+    "radius": "0.5rem"
+  },
+  "typography": {
+    "headings": {
+      "family": "Manrope, sans-serif",
+      "weights": ["600", "700"],
+      "tracking": "-0.02em",
+      "usage": "All page titles, widget headers, and modal titles."
+    },
+    "body": {
+      "family": "Inter, sans-serif",
+      "weights": ["400", "500"],
+      "usage": "General text, data tables, form inputs."
+    },
+    "mono": {
+      "family": "JetBrains Mono, monospace",
+      "usage": "IDs, API keys, code snippets, audit logs."
+    }
+  },
+  "colors": {
+    "background": {
+      "default": "#09090B",
+      "paper": "#18181B",
+      "subtle": "#27272A"
+    },
+    "primary": {
+      "main": "#3B82F6",
+      "hover": "#2563EB",
+      "foreground": "#FFFFFF",
+      "description": "Trust Blue - used for primary actions, active states."
+    },
+    "secondary": {
+      "main": "#27272A",
+      "hover": "#3F3F46",
+      "foreground": "#FAFAFA"
+    },
+    "accents": {
+      "high_risk": "#EF4444",
+      "medium_risk": "#F59E0B",
+      "low_risk": "#10B981",
+      "info": "#3B82F6",
+      "ai_tag": "#8B5CF6"
+    },
+    "border": {
+      "default": "#27272A",
+      "active": "#3F3F46"
+    }
+  },
+  "layout_strategies": {
+    "dashboard": {
+      "type": "Bento Grid (Mode B - High Density)",
+      "grid_cols": "grid-cols-1 md:grid-cols-4 lg:grid-cols-12",
+      "gap": "gap-4",
+      "padding": "p-6 md:p-8"
+    },
+    "marketing_login": {
+      "type": "Split Screen / Asymmetric",
+      "visuals": "Abstract Network Background on one side, Clean Form on the other."
+    },
+    "forms": {
+      "type": "Multi-step Wizard",
+      "width": "max-w-3xl mx-auto",
+      "spacing": "space-y-8"
+    }
+  },
+  "components": {
+    "buttons": {
+      "style": "Sharp or slightly rounded (rounded-md)",
+      "interaction": "Scale down slightly on click (active:scale-95)"
+    },
+    "cards": {
+      "style": "Flat, 1px border (border-zinc-800), bg-zinc-900/50",
+      "hover": "border-zinc-700 transition-colors duration-200"
+    },
+    "inputs": {
+      "style": "bg-zinc-950 border-zinc-800 focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+    },
+    "status_badges": {
+      "style": "Pill shape, subtle background (bg-red-500/10 text-red-500), dot indicator."
+    }
+  },
+  "visual_enhancers": {
+    "glassmorphism": {
+      "usage": "Sticky headers, modal overlays, toast notifications.",
+      "classes": "bg-zinc-950/70 backdrop-blur-xl border-b border-white/5"
+    },
+    "gradients": {
+      "usage": "Subtle glows behind charts or active cards. NO full-screen gradients.",
+      "example": "bg-gradient-to-br from-blue-500/10 to-transparent"
+    },
+    "textures": {
+      "usage": "Subtle noise overlay on the main background to reduce banding and add 'paper' feel."
+    }
+  },
+  "assets": {
+    "images": {
+      "login_background": {
+        "url": "https://images.unsplash.com/photo-1719702703328-87e335030324?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1NDh8MHwxfHNlYXJjaHwyfHxhYnN0cmFjdCUyMGRpZ2l0YWwlMjBzZWN1cml0eSUyMG5ldHdvcmslMjBkYXJrJTIwYmx1ZXxlbnwwfHx8fDE3NjkyNzQxNjV8MA&ixlib=rb-4.1.0&q=85",
+        "alt": "Abstract Blue Network Data Flow",
+        "usage": "Login page background (cover)"
+      }
+    },
+    "icons": {
+      "library": "lucide-react",
+      "style": "Stroke width 1.5px or 2px (consistent)"
+    }
+  },
+  "modules": {
+    "inventory": {
+      "name": "AI Use Case Inventory",
+      "features": ["List View", "Filtering", "Status Tracking", "Detail Drawer"]
+    },
+    "normative": {
+      "name": "Regulatory Classification",
+      "features": ["Interactive Decision Tree", "AI Act Risk Level Calculator"]
+    },
+    "risk": {
+      "name": "Risk Assessment Matrix",
+      "features": ["Heatmap Visualization", "Mitigation Plan Linking"]
+    },
+    "documentation": {
+      "name": "Auto-Documentation",
+      "features": ["PDF Export", "Version Control", "Approval Workflow"]
+    }
+  },
+  "universal_guidelines": [
+    "Use 'Manrope' for all headings and 'Inter' for body text.",
+    "Always use 'dark' mode classes by default.",
+    "Ensure all interactive elements have 'data-testid'.",
+    "Use 'sonner' for toast notifications.",
+    "Do not use 'purple' or 'teal' for primary CTAs.",
+    "Avoid 'Inter' for headings.",
+    "Use generous spacing (p-6, p-8) inside containers.",
+    "Charts must be accessible (high contrast lines).",
+    "Forms should use 'react-hook-form' + 'zod' (if available) or standard controlled inputs.",
+    "Never use pure black (#000000) for backgrounds; use #09090B or #0A0A0A."
+  ],
+  "instructions_to_main_agent": "Implement the 'AIGovOS' dashboard with a focus on the 'Inventory' and 'Risk' modules first. Use the provided image for the login screen. Ensure the layout is responsive and uses the 'Bento Grid' principle for the main dashboard view."
+}
