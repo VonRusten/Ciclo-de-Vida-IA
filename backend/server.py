@@ -418,7 +418,7 @@ async def list_use_cases(
     use_cases = await db.use_cases.find(query, {"_id": 0}).to_list(1000)
     return use_cases
 
-@api_router.get("/use-cases/{use_case_id}", response_model=UseCase)
+@api_router.get("/use-cases/{use_case_id}")
 async def get_use_case(use_case_id: str, current_user: Dict = Depends(get_current_user)):
     query = {"id": use_case_id}
     if not current_user.get('is_admin'):
@@ -429,7 +429,7 @@ async def get_use_case(use_case_id: str, current_user: Dict = Depends(get_curren
         raise HTTPException(status_code=404, detail="Use case not found")
     return use_case
 
-@api_router.put("/use-cases/{use_case_id}", response_model=UseCase)
+@api_router.put("/use-cases/{use_case_id}")
 async def update_use_case(use_case_id: str, update_data: UseCaseUpdate, current_user: Dict = Depends(get_current_user)):
     query = {"id": use_case_id}
     if not current_user.get('is_admin'):
