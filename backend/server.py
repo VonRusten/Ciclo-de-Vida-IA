@@ -878,13 +878,13 @@ async def get_dashboard_stats(current_user: Dict = Depends(get_current_user)):
     audit_query = query.copy()
     recent_logs = await db.audit_logs.find(audit_query, {"_id": 0}).sort("timestamp", -1).to_list(10)
     
-    return DashboardStats(
-        total_use_cases=len(use_cases),
-        by_status=by_status,
-        by_risk_level=by_risk,
-        pending_assessments=pending,
-        recent_activity=recent_logs
-    )
+    return {
+        "total_use_cases": len(use_cases),
+        "by_status": by_status,
+        "by_risk_level": by_risk,
+        "pending_assessments": pending,
+        "recent_activity": recent_logs
+    }
 
 # ============ AUDIT LOG ENDPOINTS ============
 @api_router.get("/audit-logs")
@@ -906,13 +906,13 @@ async def get_audit_logs(
     return logs
 
 # ============ USERS MANAGEMENT ============
-@api_router.get("/users", response_model=List[UserResponse])
+@api_router.get("/users")
 async def list_users(current_user: Dict = Depends(get_current_user)):
     if not current_user.get('is_admin'):
         raise HTTPException(status_code=403, detail="Admin access required")
     
     users = await db.users.find({}, {"_id": 0, "password_hash": 0}).to_list(1000)
-    return [UserResponse(**u) for u in users]
+    return users
 
 @api_router.put("/users/{user_id}/organization")
 async def assign_user_to_org(user_id: str, org_id: str, current_user: Dict = Depends(get_current_user)):
