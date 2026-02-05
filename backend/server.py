@@ -623,7 +623,7 @@ async def get_classification(use_case_id: str, current_user: Dict = Depends(get_
     return classification
 
 # ============ RISK ASSESSMENT ENDPOINTS ============
-@api_router.post("/risk-assessments", response_model=RiskAssessment)
+@api_router.post("/risk-assessments")
 async def create_risk_assessment(data: RiskAssessmentCreate, current_user: Dict = Depends(get_current_user)):
     query = {"id": data.use_case_id}
     if not current_user.get('is_admin'):
@@ -642,6 +642,7 @@ async def create_risk_assessment(data: RiskAssessmentCreate, current_user: Dict 
         risk_dict = risk.model_dump()
         risk_dict['inherent_score'] = inherent
         risk_dict['residual_score'] = residual
+        risk_dict['category'] = risk_dict['category'].value if hasattr(risk_dict['category'], 'value') else risk_dict['category']
         risks_with_scores.append(risk_dict)
         total_score += residual
     
@@ -662,9 +663,9 @@ async def create_risk_assessment(data: RiskAssessmentCreate, current_user: Dict 
     await db.risk_assessments.insert_one(doc)
     
     await log_audit(use_case['organization_id'], current_user['sub'], "CREATE", "risk_assessment", assessment.id)
-    return assessment
+    return doc
 
-@api_router.get("/risk-assessments", response_model=List[RiskAssessment])
+@api_router.get("/risk-assessments")
 async def list_risk_assessments(current_user: Dict = Depends(get_current_user)):
     query = {}
     if not current_user.get('is_admin'):
