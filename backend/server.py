@@ -349,7 +349,7 @@ async def get_me(current_user: Dict = Depends(get_current_user)):
     return UserResponse(**user)
 
 # ============ ORGANIZATION ENDPOINTS ============
-@api_router.post("/organizations", response_model=Organization)
+@api_router.post("/organizations")
 async def create_organization(org_data: OrganizationCreate, current_user: Dict = Depends(get_current_user)):
     if not current_user.get('is_admin'):
         raise HTTPException(status_code=403, detail="Only admins can create organizations")
@@ -360,9 +360,9 @@ async def create_organization(org_data: OrganizationCreate, current_user: Dict =
     await db.organizations.insert_one(doc)
     
     await log_audit(org.id, current_user['sub'], "CREATE", "organization", org.id)
-    return org
+    return doc
 
-@api_router.get("/organizations", response_model=List[Organization])
+@api_router.get("/organizations")
 async def list_organizations(current_user: Dict = Depends(get_current_user)):
     if current_user.get('is_admin'):
         orgs = await db.organizations.find({}, {"_id": 0}).to_list(100)
@@ -370,7 +370,7 @@ async def list_organizations(current_user: Dict = Depends(get_current_user)):
         orgs = await db.organizations.find({"id": current_user.get('org_id')}, {"_id": 0}).to_list(1)
     return orgs
 
-@api_router.get("/organizations/{org_id}", response_model=Organization)
+@api_router.get("/organizations/{org_id}")
 async def get_organization(org_id: str, current_user: Dict = Depends(get_current_user)):
     if not current_user.get('is_admin') and current_user.get('org_id') != org_id:
         raise HTTPException(status_code=403, detail="Access denied")
