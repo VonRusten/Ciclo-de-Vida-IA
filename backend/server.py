@@ -602,14 +602,16 @@ async def classify_use_case(data: NormativeClassificationCreate, current_user: D
     doc['risk_level'] = doc['risk_level'].value if hasattr(doc['risk_level'], 'value') else doc['risk_level']
     await db.normative_classifications.insert_one(doc)
     
-    # Update use case with risk level
+    # Update use case with risk level - create a clean copy without _id
+    nc_for_update = {k: v for k, v in doc.items() if k != '_id'}
     await db.use_cases.update_one(
         {"id": data.use_case_id},
-        {"$set": {"risk_level": risk_level.value, "normative_classification": doc}}
+        {"$set": {"risk_level": risk_level.value, "normative_classification": nc_for_update}}
     )
     
     await log_audit(use_case['organization_id'], current_user['sub'], "CREATE", "normative_classification", classification.id)
-    return doc
+    # Return clean doc without _id
+    return {k: v for k, v in doc.items() if k != '_id'}
 
 @api_router.get("/normative/classification/{use_case_id}")
 async def get_classification(use_case_id: str, current_user: Dict = Depends(get_current_user)):
