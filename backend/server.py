@@ -381,7 +381,7 @@ async def get_organization(org_id: str, current_user: Dict = Depends(get_current
     return org
 
 # ============ USE CASE ENDPOINTS ============
-@api_router.post("/use-cases", response_model=UseCase)
+@api_router.post("/use-cases")
 async def create_use_case(use_case_data: UseCaseCreate, current_user: Dict = Depends(get_current_user)):
     org_id = current_user.get('org_id')
     if not org_id and not current_user.get('is_admin'):
@@ -399,7 +399,7 @@ async def create_use_case(use_case_data: UseCaseCreate, current_user: Dict = Dep
     await db.use_cases.insert_one(doc)
     
     await log_audit(org_id or "admin", current_user['sub'], "CREATE", "use_case", use_case.id, {"name": use_case.name})
-    return use_case
+    return doc
 
 @api_router.get("/use-cases")
 async def list_use_cases(
