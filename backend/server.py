@@ -401,7 +401,7 @@ async def create_use_case(use_case_data: UseCaseCreate, current_user: Dict = Dep
     await log_audit(org_id or "admin", current_user['sub'], "CREATE", "use_case", use_case.id, {"name": use_case.name})
     return use_case
 
-@api_router.get("/use-cases", response_model=List[UseCase])
+@api_router.get("/use-cases")
 async def list_use_cases(
     status: Optional[str] = None,
     risk_level: Optional[str] = None,
