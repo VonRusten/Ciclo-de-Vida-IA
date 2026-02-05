@@ -674,7 +674,7 @@ async def list_risk_assessments(current_user: Dict = Depends(get_current_user)):
     assessments = await db.risk_assessments.find(query, {"_id": 0}).to_list(1000)
     return assessments
 
-@api_router.get("/risk-assessments/{assessment_id}", response_model=RiskAssessment)
+@api_router.get("/risk-assessments/{assessment_id}")
 async def get_risk_assessment(assessment_id: str, current_user: Dict = Depends(get_current_user)):
     query = {"id": assessment_id}
     if not current_user.get('is_admin'):
@@ -695,7 +695,7 @@ async def get_risk_by_use_case(use_case_id: str, current_user: Dict = Depends(ge
     return assessment
 
 # ============ DOCUMENT ENDPOINTS ============
-@api_router.post("/documents", response_model=Document)
+@api_router.post("/documents")
 async def create_document(data: DocumentCreate, current_user: Dict = Depends(get_current_user)):
     query = {"id": data.use_case_id}
     if not current_user.get('is_admin'):
@@ -722,9 +722,9 @@ async def create_document(data: DocumentCreate, current_user: Dict = Depends(get
     await db.documents.insert_one(doc)
     
     await log_audit(use_case['organization_id'], current_user['sub'], "CREATE", "document", doc_obj.id)
-    return doc_obj
+    return doc
 
-@api_router.get("/documents", response_model=List[Document])
+@api_router.get("/documents")
 async def list_documents(use_case_id: Optional[str] = None, current_user: Dict = Depends(get_current_user)):
     query = {}
     if not current_user.get('is_admin'):
@@ -735,7 +735,7 @@ async def list_documents(use_case_id: Optional[str] = None, current_user: Dict =
     documents = await db.documents.find(query, {"_id": 0}).to_list(1000)
     return documents
 
-@api_router.get("/documents/{doc_id}", response_model=Document)
+@api_router.get("/documents/{doc_id}")
 async def get_document(doc_id: str, current_user: Dict = Depends(get_current_user)):
     query = {"id": doc_id}
     if not current_user.get('is_admin'):
