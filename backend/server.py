@@ -846,13 +846,13 @@ Genera un informe de conformidad con:
         await db.documents.insert_one(doc)
         
         await log_audit(use_case['organization_id'], current_user['sub'], "GENERATE", "document", doc_obj.id)
-        return doc_obj
+        return doc
     except Exception as e:
         logger.error(f"Error generating document: {e}")
         raise HTTPException(status_code=500, detail=f"Error generating document: {str(e)}")
 
 # ============ DASHBOARD ENDPOINTS ============
-@api_router.get("/dashboard/stats", response_model=DashboardStats)
+@api_router.get("/dashboard/stats")
 async def get_dashboard_stats(current_user: Dict = Depends(get_current_user)):
     query = {}
     if not current_user.get('is_admin'):
