@@ -542,7 +542,7 @@ AI_ACT_QUESTIONS = [
 async def get_normative_questions(current_user: Dict = Depends(get_current_user)):
     return AI_ACT_QUESTIONS
 
-@api_router.post("/normative/classify", response_model=NormativeClassification)
+@api_router.post("/normative/classify")
 async def classify_use_case(data: NormativeClassificationCreate, current_user: Dict = Depends(get_current_user)):
     # Get use case
     query = {"id": data.use_case_id}
@@ -599,6 +599,7 @@ async def classify_use_case(data: NormativeClassificationCreate, current_user: D
     
     doc = classification.model_dump()
     doc['created_at'] = doc['created_at'].isoformat()
+    doc['risk_level'] = doc['risk_level'].value if hasattr(doc['risk_level'], 'value') else doc['risk_level']
     await db.normative_classifications.insert_one(doc)
     
     # Update use case with risk level
@@ -608,7 +609,7 @@ async def classify_use_case(data: NormativeClassificationCreate, current_user: D
     )
     
     await log_audit(use_case['organization_id'], current_user['sub'], "CREATE", "normative_classification", classification.id)
-    return classification
+    return doc
 
 @api_router.get("/normative/classification/{use_case_id}")
 async def get_classification(use_case_id: str, current_user: Dict = Depends(get_current_user)):
