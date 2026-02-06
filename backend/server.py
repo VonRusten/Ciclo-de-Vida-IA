@@ -13,6 +13,7 @@ from datetime import datetime, timezone, timedelta
 import jwt
 import bcrypt
 from enum import Enum
+from questionnaire_data import QUESTIONNAIRE_DATA, RISK_LEVELS, APPLICABLE_REGULATIONS
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
