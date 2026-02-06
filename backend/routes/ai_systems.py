@@ -95,7 +95,7 @@ async def create_ai_system(data: AISystemCreate, current_user: Dict = Depends(ge
 async def list_ai_systems(
     status: Optional[str] = None,
     risk_level: Optional[str] = None,
-    current_user: Dict = Depends(lambda: get_current_user)
+    current_user: Dict = Depends(get_current_user)
 ):
     """List all AI Systems"""
     query = {}
@@ -106,18 +106,18 @@ async def list_ai_systems(
     if risk_level:
         query['risk_level'] = risk_level
     
-    systems = await db.ai_systems.find(query, {"_id": 0}).to_list(1000)
+    systems = await _db.ai_systems.find(query, {"_id": 0}).to_list(1000)
     return [serialize_ai_system(s) for s in systems]
 
 
 @router.get("/{system_id}")
-async def get_ai_system(system_id: str, current_user: Dict = Depends(lambda: get_current_user)):
+async def get_ai_system(system_id: str, current_user: Dict = Depends(get_current_user)):
     """Get a specific AI System by ID"""
     query = {"id": system_id}
     if not current_user.get('is_admin'):
         query['organization_id'] = current_user.get('org_id')
     
-    system = await db.ai_systems.find_one(query, {"_id": 0})
+    system = await _db.ai_systems.find_one(query, {"_id": 0})
     if not system:
         raise HTTPException(status_code=404, detail="AI System not found")
     return serialize_ai_system(system)
@@ -127,13 +127,13 @@ async def get_ai_system(system_id: str, current_user: Dict = Depends(lambda: get
 # UPDATE
 # ============================================================
 @router.put("/{system_id}")
-async def update_ai_system(system_id: str, update_data: AISystemUpdate, current_user: Dict = Depends(lambda: get_current_user)):
+async def update_ai_system(system_id: str, update_data: AISystemUpdate, current_user: Dict = Depends(get_current_user)):
     """Update an AI System"""
     query = {"id": system_id}
     if not current_user.get('is_admin'):
         query['organization_id'] = current_user.get('org_id')
     
-    existing = await db.ai_systems.find_one(query, {"_id": 0})
+    existing = await _db.ai_systems.find_one(query, {"_id": 0})
     if not existing:
         raise HTTPException(status_code=404, detail="AI System not found")
     
@@ -149,24 +149,24 @@ async def update_ai_system(system_id: str, update_data: AISystemUpdate, current_
     
     update_dict['updated_at'] = datetime.now(timezone.utc).isoformat()
     
-    await db.ai_systems.update_one({"id": system_id}, {"$set": update_dict})
+    await _db.ai_systems.update_one({"id": system_id}, {"$set": update_dict})
     
-    updated = await db.ai_systems.find_one({"id": system_id}, {"_id": 0})
+    updated = await _db.ai_systems.find_one({"id": system_id}, {"_id": 0})
     
-    if log_audit:
-        await log_audit(existing['organization_id'], current_user['sub'], "UPDATE", "ai_system", system_id)
+    if _log_audit:
+        await _log_audit(existing['organization_id'], current_user['sub'], "UPDATE", "ai_system", system_id)
     
     return serialize_ai_system(updated)
 
 
 @router.patch("/{system_id}")
-async def patch_ai_system(system_id: str, update_data: Dict[str, Any], current_user: Dict = Depends(lambda: get_current_user)):
+async def patch_ai_system(system_id: str, update_data: Dict[str, Any], current_user: Dict = Depends(get_current_user)):
     """Partial update an AI System (for specific module updates)"""
     query = {"id": system_id}
     if not current_user.get('is_admin'):
         query['organization_id'] = current_user.get('org_id')
     
-    existing = await db.ai_systems.find_one(query, {"_id": 0})
+    existing = await _db.ai_systems.find_one(query, {"_id": 0})
     if not existing:
         raise HTTPException(status_code=404, detail="AI System not found")
     
@@ -174,12 +174,12 @@ async def patch_ai_system(system_id: str, update_data: Dict[str, Any], current_u
     update_dict = {k: v for k, v in update_data.items() if v is not None}
     update_dict['updated_at'] = datetime.now(timezone.utc).isoformat()
     
-    await db.ai_systems.update_one({"id": system_id}, {"$set": update_dict})
+    await _db.ai_systems.update_one({"id": system_id}, {"$set": update_dict})
     
-    updated = await db.ai_systems.find_one({"id": system_id}, {"_id": 0})
+    updated = await _db.ai_systems.find_one({"id": system_id}, {"_id": 0})
     
-    if log_audit:
-        await log_audit(existing['organization_id'], current_user['sub'], "PATCH", "ai_system", system_id)
+    if _log_audit:
+        await _log_audit(existing['organization_id'], current_user['sub'], "PATCH", "ai_system", system_id)
     
     return serialize_ai_system(updated)
 
@@ -188,20 +188,20 @@ async def patch_ai_system(system_id: str, update_data: Dict[str, Any], current_u
 # DELETE
 # ============================================================
 @router.delete("/{system_id}")
-async def delete_ai_system(system_id: str, current_user: Dict = Depends(lambda: get_current_user)):
+async def delete_ai_system(system_id: str, current_user: Dict = Depends(get_current_user)):
     """Delete an AI System"""
     query = {"id": system_id}
     if not current_user.get('is_admin'):
         query['organization_id'] = current_user.get('org_id')
     
-    existing = await db.ai_systems.find_one(query)
+    existing = await _db.ai_systems.find_one(query)
     if not existing:
         raise HTTPException(status_code=404, detail="AI System not found")
     
-    await db.ai_systems.delete_one({"id": system_id})
+    await _db.ai_systems.delete_one({"id": system_id})
     
-    if log_audit:
-        await log_audit(existing['organization_id'], current_user['sub'], "DELETE", "ai_system", system_id)
+    if _log_audit:
+        await _log_audit(existing['organization_id'], current_user['sub'], "DELETE", "ai_system", system_id)
     
     return {"message": "AI System deleted"}
 
@@ -313,7 +313,7 @@ def determine_risk_level(answers: List[Dict]) -> Dict[str, Any]:
 async def classify_ai_system(
     system_id: str, 
     answers: List[Dict[str, Any]], 
-    current_user: Dict = Depends(lambda: get_current_user)
+    current_user: Dict = Depends(get_current_user)
 ):
     """
     Classify an AI System based on questionnaire answers.
@@ -323,7 +323,7 @@ async def classify_ai_system(
     if not current_user.get('is_admin'):
         query['organization_id'] = current_user.get('org_id')
     
-    system = await db.ai_systems.find_one(query, {"_id": 0})
+    system = await _db.ai_systems.find_one(query, {"_id": 0})
     if not system:
         raise HTTPException(status_code=404, detail="AI System not found")
     
@@ -346,12 +346,12 @@ async def classify_ai_system(
         "updated_at": datetime.now(timezone.utc).isoformat()
     }
     
-    await db.ai_systems.update_one({"id": system_id}, {"$set": update_data})
+    await _db.ai_systems.update_one({"id": system_id}, {"$set": update_data})
     
-    updated = await db.ai_systems.find_one({"id": system_id}, {"_id": 0})
+    updated = await _db.ai_systems.find_one({"id": system_id}, {"_id": 0})
     
-    if log_audit:
-        await log_audit(system['organization_id'], current_user['sub'], "CLASSIFY", "ai_system", system_id)
+    if _log_audit:
+        await _log_audit(system['organization_id'], current_user['sub'], "CLASSIFY", "ai_system", system_id)
     
     return {
         "system": serialize_ai_system(updated),
@@ -360,13 +360,13 @@ async def classify_ai_system(
 
 
 @router.get("/{system_id}/classification")
-async def get_classification(system_id: str, current_user: Dict = Depends(lambda: get_current_user)):
+async def get_classification(system_id: str, current_user: Dict = Depends(get_current_user)):
     """Get classification details for an AI System"""
     query = {"id": system_id}
     if not current_user.get('is_admin'):
         query['organization_id'] = current_user.get('org_id')
     
-    system = await db.ai_systems.find_one(query, {"_id": 0})
+    system = await _db.ai_systems.find_one(query, {"_id": 0})
     if not system:
         raise HTTPException(status_code=404, detail="AI System not found")
     
@@ -395,14 +395,14 @@ async def get_classification(system_id: str, current_user: Dict = Depends(lambda
 async def update_documentation(
     system_id: str, 
     doc_data: Dict[str, Any], 
-    current_user: Dict = Depends(lambda: get_current_user)
+    current_user: Dict = Depends(get_current_user)
 ):
     """Update technical documentation fields for an AI System"""
     query = {"id": system_id}
     if not current_user.get('is_admin'):
         query['organization_id'] = current_user.get('org_id')
     
-    system = await db.ai_systems.find_one(query, {"_id": 0})
+    system = await _db.ai_systems.find_one(query, {"_id": 0})
     if not system:
         raise HTTPException(status_code=404, detail="AI System not found")
     
@@ -412,24 +412,24 @@ async def update_documentation(
     doc_data['documentation_by'] = current_user['sub']
     doc_data['updated_at'] = datetime.now(timezone.utc).isoformat()
     
-    await db.ai_systems.update_one({"id": system_id}, {"$set": doc_data})
+    await _db.ai_systems.update_one({"id": system_id}, {"$set": doc_data})
     
-    updated = await db.ai_systems.find_one({"id": system_id}, {"_id": 0})
+    updated = await _db.ai_systems.find_one({"id": system_id}, {"_id": 0})
     
-    if log_audit:
-        await log_audit(system['organization_id'], current_user['sub'], "UPDATE_DOCS", "ai_system", system_id)
+    if _log_audit:
+        await _log_audit(system['organization_id'], current_user['sub'], "UPDATE_DOCS", "ai_system", system_id)
     
     return serialize_ai_system(updated)
 
 
 @router.get("/{system_id}/documentation/status")
-async def get_documentation_status(system_id: str, current_user: Dict = Depends(lambda: get_current_user)):
+async def get_documentation_status(system_id: str, current_user: Dict = Depends(get_current_user)):
     """Get documentation completion status for an AI System"""
     query = {"id": system_id}
     if not current_user.get('is_admin'):
         query['organization_id'] = current_user.get('org_id')
     
-    system = await db.ai_systems.find_one(query, {"_id": 0})
+    system = await _db.ai_systems.find_one(query, {"_id": 0})
     if not system:
         raise HTTPException(status_code=404, detail="AI System not found")
     
