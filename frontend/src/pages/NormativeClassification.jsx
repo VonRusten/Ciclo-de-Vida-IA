@@ -339,26 +339,26 @@ export const NormativeClassification = () => {
       </div>
 
       {/* Use Case Selection */}
-      {!selectedUseCase && (
+      {!selectedSystem && (
         <Card className="bg-zinc-900/50 border-zinc-800">
           <CardHeader>
             <CardTitle className="text-lg text-white font-[Manrope]">
-              Selecciona un Caso de Uso
+              Selecciona un Sistema de IA
             </CardTitle>
             <CardDescription className="text-zinc-400">
               Elige el sistema de IA que deseas clasificar
             </CardDescription>
           </CardHeader>
           <CardContent>
-            {useCases.length > 0 ? (
-              <Select value={selectedUseCase} onValueChange={setSelectedUseCase}>
-                <SelectTrigger className="form-input" data-testid="usecase-select">
-                  <SelectValue placeholder="Selecciona un caso de uso" />
+            {systems.length > 0 ? (
+              <Select value={selectedSystem} onValueChange={setSelectedSystem}>
+                <SelectTrigger className="form-input" data-testid="system-select">
+                  <SelectValue placeholder="Selecciona un sistema de IA" />
                 </SelectTrigger>
                 <SelectContent className="bg-zinc-900 border-zinc-800">
-                  {useCases.map((uc) => (
-                    <SelectItem key={uc.id} value={uc.id}>
-                      {uc.name} - {uc.business_process || uc.legal_entity || 'Sin asignar'}
+                  {systems.map((sys) => (
+                    <SelectItem key={sys.id} value={sys.id}>
+                      {sys.system_name} - {sys.business_process || sys.legal_entity || 'Sin asignar'}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -367,14 +367,14 @@ export const NormativeClassification = () => {
               <div className="text-center py-8">
                 <Scale className="w-12 h-12 text-zinc-700 mx-auto mb-4" />
                 <p className="text-zinc-500">
-                  No hay casos de uso pendientes de clasificar
+                  No hay sistemas de IA pendientes de clasificar
                 </p>
                 <Button
                   variant="link"
                   onClick={() => navigate('/inventory/new')}
                   className="text-blue-500 mt-2"
                 >
-                  Crear nuevo caso de uso
+                  Registrar nuevo sistema
                 </Button>
               </div>
             )}
@@ -383,7 +383,7 @@ export const NormativeClassification = () => {
       )}
 
       {/* Questions */}
-      {selectedUseCase && currentQuestion && (
+      {selectedSystem && currentQuestion && (
         <>
           {/* Progress */}
           <Card className="bg-zinc-900/50 border-zinc-800">
