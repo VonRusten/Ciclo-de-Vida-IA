@@ -588,6 +588,25 @@ export const TechnicalDocumentation = () => {
     }
   };
 
+  const handleDownloadPdf = async () => {
+    try {
+      toast.info('Generando PDF...');
+      const response = await aiSystemAPI.downloadPdf(systemId);
+      const blob = new Blob([response.data], { type: 'application/pdf' });
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `DocumentacionTecnica_${system?.system_name?.replace(/\s+/g, '_') || 'Sistema'}.pdf`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(url);
+      toast.success('PDF descargado');
+    } catch (error) {
+      toast.error('Error al generar PDF');
+    }
+  };
+
   // Entity handlers
   const handleAddModel = async (data) => { try { await aiSystemAPI.addModel(systemId, data); toast.success('Modelo añadido'); fetchData(); } catch { toast.error('Error'); } };
   const handleUpdateModel = async (data) => { try { await aiSystemAPI.updateModel(systemId, data.id, data); toast.success('Modelo actualizado'); fetchData(); } catch { toast.error('Error'); } };
