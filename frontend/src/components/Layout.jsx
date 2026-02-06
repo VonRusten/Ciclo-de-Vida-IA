@@ -28,8 +28,8 @@ const navItems = [
   { path: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { path: '/inventory', label: 'Inventario IA', icon: Database },
   { path: '/normative', label: 'Clasificación', icon: Scale },
+  { path: '/documentation', label: 'Doc. Técnica', icon: FileText },
   { path: '/risk', label: 'Riesgos', icon: AlertTriangle },
-  { path: '/documents', label: 'Documentación', icon: FileText },
 ];
 
 const adminItems = [
