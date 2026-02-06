@@ -1,53 +1,105 @@
 # AIGovOS - Sistema de Gobernanza de IA
 
 ## Problema Original
-Crear una aplicación integral de Gobernanza de la IA con 9 módulos, arquitectura enterprise multi-tenant, alineada con AI Act, ISO/IEC 42001-42005 y NIST AI RMF.
+Crear una aplicación para la gobernanza de la IA con arquitectura de datos unificada para gestionar sistemas de IA conforme al Reglamento (UE) 2024/1689 (AI Act).
 
-## Arquitectura
-- **Backend**: FastAPI + MongoDB
+## Requisitos del Usuario
+El usuario especificó 9 módulos funcionales:
+1. **Inventario y Mapa de Casos de Uso** ✅ Implementado
+2. **Clasificación Normativa y Aplicabilidad Regulatoria** ✅ Implementado
+3. **Evaluación de Riesgos de IA** ⏳ Pendiente
+4. **Controles, Medidas y Planes de Mitigación** ⏳ Pendiente
+5. **Gobernanza de Decisiones y Roles** ⏳ Pendiente
+6. **Documentación Automática y Evidencias** ✅ Implementado (Doc. Técnica)
+7. **Operación, Monitoreo y Mejora Continua** ⏳ Pendiente
+8. **Gestión Contractual y Terceros** ⏳ Pendiente
+9. **Informes, Auditoría y Licitaciones** ⏳ Pendiente
+
+### Preferencias del Usuario
+- Tema oscuro profesional
+- Autenticación multi-tenant
+- Idioma: Español
+- Arquitectura de datos unificada (campos únicos compartidos entre módulos)
+
+## Arquitectura de Datos
+Los módulos de **Inventario**, **Clasificación Regulatoria** y **Documentación Técnica** comparten un modelo de datos único:
+- Los datos se capturan una sola vez
+- Inventario captura información básica
+- Clasificación añade nivel de riesgo y obligaciones
+- Documentación Técnica completa campos específicos del Anexo IV del AI Act
+
+## Stack Tecnológico
+- **Backend**: FastAPI + MongoDB + JWT Auth
 - **Frontend**: React + Tailwind CSS + Shadcn/UI
-- **IA**: OpenAI GPT-5.2 via Emergent LLM Key
+- **Base de Datos**: MongoDB (async con Motor)
 
-## Módulos Implementados (MVP)
-1. ✅ Inventario de Casos de Uso de IA
-2. ✅ Clasificación Normativa (AI Act)
-3. ✅ Evaluación de Riesgos
-4. ✅ Documentación Automática con IA
+## Lo Implementado
 
-## User Personas
-- Administradores (acceso global multi-tenant)
-- Compliance Officers
-- Equipos Legales
-- Responsables de Negocio
+### Backend (/app/backend)
+- `server.py`: API principal con autenticación JWT multi-tenant
+- `routes/ai_systems.py`: CRUD para sistemas de IA unificado
+- `models/unified_model.py`: Modelo Pydantic unificado con 22 secciones
+- `questionnaire_data.py`: Cuestionario de clasificación regulatoria
 
-## Features Implementadas
-- Autenticación JWT multi-tenant
-- CRUD completo de casos de uso
-- Wizard de clasificación normativa AI Act
-- Matriz de riesgos con scoring
-- Generación de documentos con GPT-5.2
-- Dashboard con KPIs y gráficos
-- Sistema de auditoría completo
-- Diseño profesional oscuro
+### Frontend (/app/frontend/src)
+- `pages/Inventory.jsx`: Lista de sistemas de IA con filtros
+- `pages/UseCaseForm.jsx`: Formulario multi-paso para registrar sistemas
+- `pages/UseCaseDetail.jsx`: Detalle del sistema con workflow visual
+- `pages/NormativeClassification.jsx`: Wizard de clasificación regulatoria
+- `pages/TechnicalDocumentation.jsx`: Formulario de documentación técnica
+- `pages/Dashboard.jsx`: Panel de control con estadísticas
 
-## Backlog P0/P1/P2
+### APIs Principales
+| Endpoint | Método | Descripción |
+|----------|--------|-------------|
+| `/api/auth/login` | POST | Login |
+| `/api/auth/register` | POST | Registro |
+| `/api/ai-systems` | GET | Listar sistemas |
+| `/api/ai-systems` | POST | Crear sistema |
+| `/api/ai-systems/{id}` | GET | Obtener sistema |
+| `/api/ai-systems/{id}` | PUT | Actualizar sistema |
+| `/api/ai-systems/{id}/classify` | POST | Clasificar sistema |
+| `/api/ai-systems/{id}/documentation` | POST | Actualizar documentación |
 
-### P0 (Próximo Sprint)
-- Módulo 4: Controles y Planes de Mitigación
-- Módulo 5: Gobierno de Decisiones y Roles
-- Flujos de aprobación
+## Credenciales de Prueba
+- Email: demo2@test.com
+- Password: demo123
 
-### P1
-- Módulo 7: Operación y Monitorización Continua
-- Módulo 8: Gestión Contractual y Terceros
-- Alertas y notificaciones
+## Backlog Priorizado
 
-### P2
-- Módulo 9: Reporting avanzado y Auditoría
-- Exportación PDF/Word
-- Integración con sistemas externos
+### P0 - Completado ✅
+- [x] Arquitectura de datos unificada
+- [x] Módulo de Inventario
+- [x] Módulo de Clasificación Regulatoria
+- [x] Módulo de Documentación Técnica
+- [x] Autenticación JWT
 
-## Última Actualización
-- Fecha: 2026-02-05
-- Fix: Serialización MongoDB ObjectId en respuestas API
-- Fix: Exclusión de _id en documentos anidados
+### P1 - Próximo
+- [ ] Completar todas las secciones de Documentación Técnica (Componentes, Testing, etc.)
+- [ ] Generar documentos PDF/Word desde la documentación
+- [ ] Módulo de Evaluación de Riesgos
+
+### P2 - Futuro
+- [ ] Dashboard de administrador mejorado
+- [ ] Módulo de Controles y Mitigación
+- [ ] Gestión de versiones y auditoría
+- [ ] Exportación de informes
+
+### P3 - Largo Plazo
+- [ ] Módulo de Gestión Contractual
+- [ ] Integración con sistemas externos
+- [ ] Vigilancia poscomercialización automatizada
+
+## Changelog
+
+### 2025-12-08
+- Implementada arquitectura de datos unificada
+- Creado modelo Pydantic `AISystem` con 22 secciones
+- Actualizado frontend para usar nueva API `/api/ai-systems`
+- Creada página de Documentación Técnica
+- Corregido bug en formulario de creación (campos opcionales vacíos)
+- Testing: 100% backend, 100% frontend
+
+## Documentos de Referencia
+- Minsait_Plantilla_Documentación técnica_1.0.docx (plantilla de doc técnica)
+- Minsait_Cuestionario_v.2.0.html (cuestionario de clasificación)
