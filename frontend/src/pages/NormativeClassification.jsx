@@ -66,8 +66,8 @@ export const NormativeClassification = () => {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   
-  const [useCases, setUseCases] = useState([]);
-  const [selectedUseCase, setSelectedUseCase] = useState(searchParams.get('useCase') || '');
+  const [systems, setSystems] = useState([]);
+  const [selectedSystem, setSelectedSystem] = useState(searchParams.get('systemId') || '');
   const [questionnaire, setQuestionnaire] = useState(null);
   const [currentQuestion, setCurrentQuestion] = useState(null);
   const [answers, setAnswers] = useState({});
@@ -81,24 +81,25 @@ export const NormativeClassification = () => {
   }, []);
 
   useEffect(() => {
-    if (questionnaire && selectedUseCase && !currentQuestion) {
+    if (questionnaire && selectedSystem && !currentQuestion) {
       // Start with first question
       const startId = questionnaire.startId;
       const startQ = questionnaire.questions.find(q => q.id === startId);
       setCurrentQuestion(startQ);
       setQuestionHistory([startId]);
     }
-  }, [questionnaire, selectedUseCase]);
+  }, [questionnaire, selectedSystem]);
 
   const fetchData = async () => {
     try {
-      const [ucRes, qRes] = await Promise.all([
-        useCaseAPI.list(),
+      const [sysRes, qRes] = await Promise.all([
+        aiSystemAPI.list(),
         fetch(`${process.env.REACT_APP_BACKEND_URL}/api/normative/questionnaire`, {
           headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
         }).then(r => r.json()),
       ]);
-      setUseCases(ucRes.data.filter(uc => !uc.risk_level));
+      // Filter to show only unclassified systems
+      setSystems((sysRes.data || []).filter(s => !s.classification_completed));
       setQuestionnaire(qRes);
     } catch (error) {
       toast.error('Error al cargar datos');
