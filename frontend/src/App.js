@@ -78,6 +78,10 @@ function AppRoutes() {
       {/* Normative Classification */}
       <Route path="/normative" element={<ProtectedRoute><NormativeClassification /></ProtectedRoute>} />
 
+      {/* Technical Documentation */}
+      <Route path="/documentation" element={<ProtectedRoute><TechnicalDocumentation /></ProtectedRoute>} />
+      <Route path="/documentation/:id" element={<ProtectedRoute><TechnicalDocumentation /></ProtectedRoute>} />
+
       {/* Risk Assessment */}
       <Route path="/risk" element={<ProtectedRoute><RiskAssessment /></ProtectedRoute>} />
       <Route path="/risk/new" element={<ProtectedRoute><RiskAssessment /></ProtectedRoute>} />
