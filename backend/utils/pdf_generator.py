@@ -391,7 +391,7 @@ def generate_technical_documentation_pdf(system: Dict[str, Any]) -> bytes:
     standards = system.get('harmonized_standards', [])
     if standards:
         for std in standards:
-            cert_status = '✓ Certificado' if std.get('certification_obtained') else 'En aplicación'
+            cert_status = '[Certificado]' if std.get('certification_obtained') else 'En aplicacion'
             pdf.add_field(std.get('name', 'Sin nombre'), f"{std.get('purpose', '')} - {cert_status}")
     else:
         pdf.field_value('No hay normas armonizadas aplicadas')
