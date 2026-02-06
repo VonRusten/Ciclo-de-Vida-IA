@@ -65,6 +65,9 @@ export const aiSystemAPI = {
   updateDocumentation: (id, data) => api.post(`/ai-systems/${id}/documentation`, data),
   getDocumentationStatus: (id) => api.get(`/ai-systems/${id}/documentation/status`),
   
+  // PDF Generation
+  downloadPdf: (id) => api.get(`/ai-systems/${id}/pdf`, { responseType: 'blob' }),
+  
   // ============ MODULAR ENTITIES ============
   // Models
   addModel: (systemId, data) => api.post(`/ai-systems/${systemId}/models`, data),
