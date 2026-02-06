@@ -4,6 +4,7 @@ from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
 import os
+import sys
 import logging
 from pathlib import Path
 from pydantic import BaseModel, Field, ConfigDict, EmailStr
@@ -14,6 +15,16 @@ import jwt
 import bcrypt
 from enum import Enum
 from questionnaire_data import QUESTIONNAIRE_DATA, RISK_LEVELS, APPLICABLE_REGULATIONS
+
+# Add backend to path for imports
+sys.path.insert(0, str(Path(__file__).parent))
+
+# Import unified model and routes
+from models.unified_model import (
+    AISystem, AISystemCreate, AISystemUpdate, 
+    serialize_ai_system, AIModel, SoftwareComponent
+)
+from routes import ai_systems as ai_systems_router
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
