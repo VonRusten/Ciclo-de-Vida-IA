@@ -14,6 +14,7 @@ import RiskAssessment from './pages/RiskAssessment';
 import Documents from './pages/Documents';
 import Organizations from './pages/Organizations';
 import UsersAdmin from './pages/UsersAdmin';
+import TechnicalDocumentation from './pages/TechnicalDocumentation';
 import './App.css';
 
 // Protected Route Component
