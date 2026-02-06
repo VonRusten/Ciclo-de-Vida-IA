@@ -1,32 +1,54 @@
 # AIGovOS - Sistema de Gobernanza de IA
 
 ## Problema Original
-Crear una aplicación para la gobernanza de la IA con arquitectura de datos unificada para gestionar sistemas de IA conforme al Reglamento (UE) 2024/1689 (AI Act).
+Crear una aplicación para la gobernanza de la IA con arquitectura de datos unificada y modular para gestionar sistemas de IA conforme al Reglamento (UE) 2024/1689 (AI Act).
 
 ## Requisitos del Usuario
-El usuario especificó 9 módulos funcionales:
+El usuario especificó 9 módulos funcionales, con énfasis en:
+- **Arquitectura modular y guiada**: Las entidades deben ser relacionales
+- **Ejemplo clave**: Un Modelo usa N Datasets, una Prueba mide N Métricas sobre N Datasets
+
+### Módulos Planificados
 1. **Inventario y Mapa de Casos de Uso** ✅ Implementado
 2. **Clasificación Normativa y Aplicabilidad Regulatoria** ✅ Implementado
-3. **Evaluación de Riesgos de IA** ⏳ Pendiente
-4. **Controles, Medidas y Planes de Mitigación** ⏳ Pendiente
-5. **Gobernanza de Decisiones y Roles** ⏳ Pendiente
-6. **Documentación Automática y Evidencias** ✅ Implementado (Doc. Técnica)
+3. **Documentación Técnica** ✅ Implementado (Modular)
+4. **Evaluación de Riesgos de IA** ⏳ Pendiente
+5. **Controles, Medidas y Planes de Mitigación** ⏳ Pendiente
+6. **Gobernanza de Decisiones y Roles** ⏳ Pendiente
 7. **Operación, Monitoreo y Mejora Continua** ⏳ Pendiente
 8. **Gestión Contractual y Terceros** ⏳ Pendiente
 9. **Informes, Auditoría y Licitaciones** ⏳ Pendiente
 
-### Preferencias del Usuario
-- Tema oscuro profesional
-- Autenticación multi-tenant
-- Idioma: Español
-- Arquitectura de datos unificada (campos únicos compartidos entre módulos)
+## Arquitectura de Datos Modular
 
-## Arquitectura de Datos
-Los módulos de **Inventario**, **Clasificación Regulatoria** y **Documentación Técnica** comparten un modelo de datos único:
-- Los datos se capturan una sola vez
-- Inventario captura información básica
-- Clasificación añade nivel de riesgo y obligaciones
-- Documentación Técnica completa campos específicos del Anexo IV del AI Act
+### Entidades y Relaciones
+```
+SISTEMA DE IA
+├── MODELOS DE IA
+│   ├── nombre, proveedor, versión, arquitectura
+│   └── dataset_ids[] → Datasets vinculados
+├── DATASETS
+│   ├── nombre, propósito (training/validation/test)
+│   ├── modalidades, tamaño, idiomas
+│   └── Fuentes de datos, procesamiento
+├── MÉTRICAS
+│   ├── nombre, propósito
+│   ├── umbral de aceptación, frecuencia
+│   └── acciones si no se cumple
+├── PRUEBAS/ENSAYOS
+│   ├── nombre, fase, versión del sistema
+│   ├── dataset_ids[] → Datasets utilizados
+│   ├── metric_ids[] → Métricas medidas
+│   └── descripción funcional, resultado
+├── COMPONENTES
+│   ├── Software/Firmware
+│   ├── Hardware
+│   └── Sistemas externos
+├── VULNERABILIDADES
+│   └── tipo, severidad, control aplicado
+└── NORMAS ARMONIZADAS
+    └── nombre, certificación, fechas
+```
 
 ## Stack Tecnológico
 - **Backend**: FastAPI + MongoDB + JWT Auth
@@ -37,69 +59,70 @@ Los módulos de **Inventario**, **Clasificación Regulatoria** y **Documentació
 
 ### Backend (/app/backend)
 - `server.py`: API principal con autenticación JWT multi-tenant
-- `routes/ai_systems.py`: CRUD para sistemas de IA unificado
-- `models/unified_model.py`: Modelo Pydantic unificado con 22 secciones
-- `questionnaire_data.py`: Cuestionario de clasificación regulatoria
+- `routes/ai_systems.py`: CRUD y endpoints modulares para entidades
+- `models/unified_model.py`: Modelo Pydantic unificado con entidades relacionales
 
-### Frontend (/app/frontend/src)
-- `pages/Inventory.jsx`: Lista de sistemas de IA con filtros
-- `pages/UseCaseForm.jsx`: Formulario multi-paso para registrar sistemas
-- `pages/UseCaseDetail.jsx`: Detalle del sistema con workflow visual
-- `pages/NormativeClassification.jsx`: Wizard de clasificación regulatoria
-- `pages/TechnicalDocumentation.jsx`: Formulario de documentación técnica
-- `pages/Dashboard.jsx`: Panel de control con estadísticas
-
-### APIs Principales
+### Endpoints Modulares
 | Endpoint | Método | Descripción |
 |----------|--------|-------------|
-| `/api/auth/login` | POST | Login |
-| `/api/auth/register` | POST | Registro |
-| `/api/ai-systems` | GET | Listar sistemas |
-| `/api/ai-systems` | POST | Crear sistema |
-| `/api/ai-systems/{id}` | GET | Obtener sistema |
-| `/api/ai-systems/{id}` | PUT | Actualizar sistema |
-| `/api/ai-systems/{id}/classify` | POST | Clasificar sistema |
-| `/api/ai-systems/{id}/documentation` | POST | Actualizar documentación |
+| `/api/ai-systems/{id}/models` | POST | Añadir modelo |
+| `/api/ai-systems/{id}/datasets` | POST | Añadir dataset |
+| `/api/ai-systems/{id}/metrics` | POST | Añadir métrica |
+| `/api/ai-systems/{id}/tests` | POST | Añadir ensayo |
+| `/api/ai-systems/{id}/models/{mid}/datasets/{did}` | POST | Vincular modelo-dataset |
+| `/api/ai-systems/{id}/tests/{tid}/datasets/{did}` | POST | Vincular test-dataset |
+| `/api/ai-systems/{id}/tests/{tid}/metrics/{mid}` | POST | Vincular test-métrica |
+
+### Frontend (/app/frontend/src)
+- `pages/TechnicalDocumentation.jsx`: Gestión modular de entidades
+  - Sidebar con 12 secciones
+  - Dialogs para añadir/editar cada tipo de entidad
+  - Visualización de relaciones entre entidades
 
 ## Credenciales de Prueba
 - Email: demo2@test.com
 - Password: demo123
 
+## Testing
+- Backend: 26/26 tests pasados (100%)
+- Frontend: 100% funcional
+- Test reports: `/app/test_reports/iteration_3.json`
+
 ## Backlog Priorizado
 
 ### P0 - Completado ✅
-- [x] Arquitectura de datos unificada
+- [x] Arquitectura de datos unificada y modular
 - [x] Módulo de Inventario
 - [x] Módulo de Clasificación Regulatoria
-- [x] Módulo de Documentación Técnica
-- [x] Autenticación JWT
+- [x] Módulo de Documentación Técnica con entidades relacionales
+- [x] CRUD para: Modelos, Datasets, Métricas, Tests
+- [x] Vinculaciones: Model→Dataset, Test→Dataset, Test→Metric
 
 ### P1 - Próximo
-- [ ] Completar todas las secciones de Documentación Técnica (Componentes, Testing, etc.)
-- [ ] Generar documentos PDF/Word desde la documentación
+- [ ] Completar secciones restantes de Doc. Técnica (Componentes, Ciberseguridad, etc.)
+- [ ] Generación de documentos PDF/Word
 - [ ] Módulo de Evaluación de Riesgos
+- [ ] Visualización gráfica de relaciones entre entidades
 
 ### P2 - Futuro
 - [ ] Dashboard de administrador mejorado
 - [ ] Módulo de Controles y Mitigación
-- [ ] Gestión de versiones y auditoría
+- [ ] Gestión de versiones con historial
 - [ ] Exportación de informes
-
-### P3 - Largo Plazo
-- [ ] Módulo de Gestión Contractual
-- [ ] Integración con sistemas externos
-- [ ] Vigilancia poscomercialización automatizada
 
 ## Changelog
 
-### 2025-12-08
+### 2025-12-08 (Session 2)
+- Implementada arquitectura de datos modular basada en Minsait_Plantilla_Documentación técnica_1.0
+- Creadas entidades: AIModel, Dataset, Metric, Test con relaciones
+- Endpoints modulares para CRUD y vinculación de entidades
+- Frontend con dialogs para gestionar cada tipo de entidad
+- Testing: 26/26 backend, 100% frontend
+
+### 2025-12-08 (Session 1)
 - Implementada arquitectura de datos unificada
-- Creado modelo Pydantic `AISystem` con 22 secciones
-- Actualizado frontend para usar nueva API `/api/ai-systems`
-- Creada página de Documentación Técnica
-- Corregido bug en formulario de creación (campos opcionales vacíos)
-- Testing: 100% backend, 100% frontend
+- Módulos: Inventario, Clasificación, Documentación Técnica básica
 
 ## Documentos de Referencia
-- Minsait_Plantilla_Documentación técnica_1.0.docx (plantilla de doc técnica)
+- Minsait_Plantilla_Documentación técnica_1.0.docx (estructura de documentación)
 - Minsait_Cuestionario_v.2.0.html (cuestionario de clasificación)
