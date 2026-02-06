@@ -6,12 +6,13 @@ Crear una aplicación para la gobernanza de la IA con arquitectura de datos unif
 ## Requisitos del Usuario
 El usuario especificó 9 módulos funcionales, con énfasis en:
 - **Arquitectura modular y guiada**: Las entidades deben ser relacionales
-- **Ejemplo clave**: Un Modelo usa N Datasets, una Prueba mide N Métricas sobre N Datasets
+- **Documentación técnica completa**: Basada en Minsait_Plantilla_Documentación técnica_1.0
+- **Visualización gráfica de relaciones**: Entre entidades
 
 ### Módulos Planificados
 1. **Inventario y Mapa de Casos de Uso** ✅ Implementado
 2. **Clasificación Normativa y Aplicabilidad Regulatoria** ✅ Implementado
-3. **Documentación Técnica** ✅ Implementado (Modular)
+3. **Documentación Técnica** ✅ Implementado (Completa con todas las secciones)
 4. **Evaluación de Riesgos de IA** ⏳ Pendiente
 5. **Controles, Medidas y Planes de Mitigación** ⏳ Pendiente
 6. **Gobernanza de Decisiones y Roles** ⏳ Pendiente
@@ -29,100 +30,101 @@ SISTEMA DE IA
 │   └── dataset_ids[] → Datasets vinculados
 ├── DATASETS
 │   ├── nombre, propósito (training/validation/test)
-│   ├── modalidades, tamaño, idiomas
-│   └── Fuentes de datos, procesamiento
+│   └── modalidades, tamaño, idiomas
 ├── MÉTRICAS
-│   ├── nombre, propósito
-│   ├── umbral de aceptación, frecuencia
-│   └── acciones si no se cumple
+│   ├── nombre, propósito, umbral
+│   └── frecuencia, acciones
 ├── PRUEBAS/ENSAYOS
-│   ├── nombre, fase, versión del sistema
 │   ├── dataset_ids[] → Datasets utilizados
-│   ├── metric_ids[] → Métricas medidas
-│   └── descripción funcional, resultado
+│   └── metric_ids[] → Métricas medidas
 ├── COMPONENTES
 │   ├── Software/Firmware
 │   ├── Hardware
-│   └── Sistemas externos
+│   └── Sistemas externos (con mecanismo de integración)
 ├── VULNERABILIDADES
-│   └── tipo, severidad, control aplicado
+│   └── tipo, severidad (high/medium/low), control
 └── NORMAS ARMONIZADAS
-    └── nombre, certificación, fechas
+    └── nombre, certificación obtenida, fechas
 ```
 
 ## Stack Tecnológico
-- **Backend**: FastAPI + MongoDB + JWT Auth
-- **Frontend**: React + Tailwind CSS + Shadcn/UI
+- **Backend**: FastAPI + MongoDB + JWT Auth + fpdf2
+- **Frontend**: React + Tailwind CSS + Shadcn/UI + ReactFlow
 - **Base de Datos**: MongoDB (async con Motor)
 
-## Lo Implementado
+## Lo Implementado (P0 + P1 Completo)
 
-### Backend (/app/backend)
-- `server.py`: API principal con autenticación JWT multi-tenant
-- `routes/ai_systems.py`: CRUD y endpoints modulares para entidades
-- `models/unified_model.py`: Modelo Pydantic unificado con entidades relacionales
+### Backend
+- `routes/ai_systems.py`: CRUD completo + endpoints modulares + generación PDF
+- `models/unified_model.py`: Modelo Pydantic con todas las entidades
+- `utils/pdf_generator.py`: Generador de PDF formato Anexo IV (14 secciones)
 
-### Endpoints Modulares
-| Endpoint | Método | Descripción |
-|----------|--------|-------------|
-| `/api/ai-systems/{id}/models` | POST | Añadir modelo |
-| `/api/ai-systems/{id}/datasets` | POST | Añadir dataset |
-| `/api/ai-systems/{id}/metrics` | POST | Añadir métrica |
-| `/api/ai-systems/{id}/tests` | POST | Añadir ensayo |
-| `/api/ai-systems/{id}/models/{mid}/datasets/{did}` | POST | Vincular modelo-dataset |
-| `/api/ai-systems/{id}/tests/{tid}/datasets/{did}` | POST | Vincular test-dataset |
-| `/api/ai-systems/{id}/tests/{tid}/metrics/{mid}` | POST | Vincular test-métrica |
+### Frontend - Documentación Técnica (13 secciones)
+1. **Relaciones** - Grafo interactivo con ReactFlow
+2. **Proveedor** - Datos del proveedor y representante autorizado
+3. **Modelos de IA** - Con vinculación a datasets
+4. **Datasets** - Entrenamiento/Validación/Prueba
+5. **Métricas** - Con umbrales de aceptación
+6. **Pruebas** - Vinculadas a datasets y métricas
+7. **Componentes** - Software, Hardware, Sistemas Externos
+8. **Supervisión** - Nivel de supervisión humana
+9. **Ciberseguridad** - Plan y vulnerabilidades con severidad
+10. **Rendimiento** - Precisión, solidez, limitaciones
+11. **Sesgos** - Detección y mitigación
+12. **Normas** - Normas armonizadas con certificación
+13. **Conformidad** - Declaración UE y registro
 
-### Frontend (/app/frontend/src)
-- `pages/TechnicalDocumentation.jsx`: Gestión modular de entidades
-  - Sidebar con 12 secciones
-  - Dialogs para añadir/editar cada tipo de entidad
-  - Visualización de relaciones entre entidades
+### Funcionalidades Clave
+- **Exportar PDF**: Genera documento completo de 14 secciones
+- **Grafo de Relaciones**: Visualización interactiva Model→Dataset→Test→Metric
+- **Dialogs guiados**: Para añadir/editar cada tipo de entidad
+- **Badges de estado**: Severidad de vulnerabilidades, certificación de normas
 
 ## Credenciales de Prueba
 - Email: demo2@test.com
 - Password: demo123
 
 ## Testing
-- Backend: 26/26 tests pasados (100%)
+- Backend: 24/24 tests (100%)
 - Frontend: 100% funcional
-- Test reports: `/app/test_reports/iteration_3.json`
+- Test reports: `/app/test_reports/iteration_4.json`
 
 ## Backlog Priorizado
 
-### P0 - Completado ✅
+### Completado ✅
 - [x] Arquitectura de datos unificada y modular
-- [x] Módulo de Inventario
-- [x] Módulo de Clasificación Regulatoria
-- [x] Módulo de Documentación Técnica con entidades relacionales
-- [x] CRUD para: Modelos, Datasets, Métricas, Tests
-- [x] Vinculaciones: Model→Dataset, Test→Dataset, Test→Metric
+- [x] Inventario de sistemas de IA
+- [x] Clasificación regulatoria con cuestionario
+- [x] Documentación técnica completa (13 secciones)
+- [x] Grafo de relaciones (ReactFlow)
+- [x] Generación de PDF (Anexo IV)
+- [x] Componentes SW/HW/Externos
+- [x] Vulnerabilidades con severidad
+- [x] Normas armonizadas con certificación
 
-### P1 - Próximo
-- [ ] Completar secciones restantes de Doc. Técnica (Componentes, Ciberseguridad, etc.)
-- [ ] Generación de documentos PDF/Word
+### P2 - Próximo
 - [ ] Módulo de Evaluación de Riesgos
-- [ ] Visualización gráfica de relaciones entre entidades
+- [ ] Dashboard mejorado con gráficos
+- [ ] Exportación a Word (docx)
+- [ ] Historial de versiones del sistema
 
-### P2 - Futuro
-- [ ] Dashboard de administrador mejorado
+### P3 - Futuro
 - [ ] Módulo de Controles y Mitigación
-- [ ] Gestión de versiones con historial
-- [ ] Exportación de informes
+- [ ] Gestión Contractual y Terceros
+- [ ] Auditoría y trazabilidad
 
 ## Changelog
 
-### 2025-12-08 (Session 2)
-- Implementada arquitectura de datos modular basada en Minsait_Plantilla_Documentación técnica_1.0
-- Creadas entidades: AIModel, Dataset, Metric, Test con relaciones
-- Endpoints modulares para CRUD y vinculación de entidades
-- Frontend con dialogs para gestionar cada tipo de entidad
-- Testing: 26/26 backend, 100% frontend
+### 2025-12-08 (Session 2 - P1)
+- Implementada visualización gráfica con ReactFlow
+- Generación de PDF formato Anexo IV (14 secciones)
+- Completadas todas las secciones de documentación técnica
+- Añadidos: Componentes, Ciberseguridad, Rendimiento, Sesgos, Normas, Conformidad
+- Testing: Backend 24/24, Frontend 100%
+
+### 2025-12-08 (Session 2 - P0)
+- Arquitectura de datos modular con entidades relacionales
+- Entidades: Models, Datasets, Metrics, Tests con vinculaciones
 
 ### 2025-12-08 (Session 1)
-- Implementada arquitectura de datos unificada
-- Módulos: Inventario, Clasificación, Documentación Técnica básica
-
-## Documentos de Referencia
-- Minsait_Plantilla_Documentación técnica_1.0.docx (estructura de documentación)
-- Minsait_Cuestionario_v.2.0.html (cuestionario de clasificación)
+- Arquitectura inicial, autenticación, inventario, clasificación
