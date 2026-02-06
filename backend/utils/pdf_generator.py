@@ -74,7 +74,7 @@ class TechnicalDocPDF(FPDF):
                     item_text = item.get('name', str(item))
                 else:
                     item_text = str(item)
-                self.cell(0, 5, f'  • {item_text}', ln=True)
+                self.cell(0, 5, f'  - {item_text}', ln=True)
         else:
             self.set_text_color(150, 150, 150)
             self.cell(0, 5, '(Sin elementos)', ln=True)
