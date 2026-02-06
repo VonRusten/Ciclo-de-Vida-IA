@@ -466,7 +466,7 @@ export const Inventory = () => {
           <DialogHeader>
             <DialogTitle className="text-white">Eliminar Sistema</DialogTitle>
             <DialogDescription className="text-zinc-400">
-              ¿Estás seguro de que deseas eliminar "{deleteDialog.name}"? Esta acción no se puede deshacer.
+              ¿Estás seguro de que deseas eliminar &ldquo;{deleteDialog.name}&rdquo;? Esta acción no se puede deshacer.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter className="gap-2">
