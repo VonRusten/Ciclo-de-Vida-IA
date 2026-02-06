@@ -161,12 +161,22 @@ class UseCase(UseCaseBase):
     updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     risk_level: Optional[RiskLevel] = None
     normative_classification: Optional[Dict[str, Any]] = None
+    classification_flags: List[str] = []  # Stores risk flags from questionnaire
 
 class UseCaseUpdate(BaseModel):
     name: Optional[str] = None
     description: Optional[str] = None
-    business_unit: Optional[str] = None
+    owner_name: Optional[str] = None
+    owner_email: Optional[str] = None
+    organization_scope: Optional[str] = None
+    business_units: Optional[List[str]] = None
+    geographic_regions: Optional[List[str]] = None
+    legal_entity: Optional[str] = None
+    business_process: Optional[str] = None
     ai_system_type: Optional[AISystemType] = None
+    is_third_party: Optional[bool] = None
+    is_own_development: Optional[bool] = None
+    development_type: Optional[str] = None
     provider: Optional[str] = None
     model_name: Optional[str] = None
     status: Optional[UseCaseStatus] = None
@@ -174,10 +184,10 @@ class UseCaseUpdate(BaseModel):
     data_types: Optional[List[str]] = None
     affected_groups: Optional[List[str]] = None
 
-# Normative Classification Models
+# Normative Classification Models - Enhanced
 class NormativeAnswer(BaseModel):
     question_id: str
-    answer: str
+    answer: Any  # Can be string or list for multi-select
     justification: Optional[str] = None
 
 class NormativeClassificationCreate(BaseModel):
@@ -190,9 +200,14 @@ class NormativeClassification(BaseModel):
     use_case_id: str
     organization_id: str
     answers: List[Dict[str, Any]]
-    risk_level: RiskLevel
+    risk_level: str
+    risk_level_details: Dict[str, Any] = {}
     applicable_regulations: List[str]
+    obligations: List[str] = []
+    risk_flags: List[str] = []
     justification: str
+    legal_review_required: bool = False
+    exception_applicable: bool = False
     created_by: str
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
