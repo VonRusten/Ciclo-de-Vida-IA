@@ -50,7 +50,7 @@ async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(s
 # CREATE - Inventory Stage
 # ============================================================
 @router.post("")
-async def create_ai_system(data: AISystemCreate, current_user: Dict = Depends(lambda: get_current_user)):
+async def create_ai_system(data: AISystemCreate, current_user: Dict = Depends(get_current_user)):
     """Create a new AI System (Inventory stage)"""
     org_id = current_user.get('org_id')
     if not org_id and not current_user.get('is_admin'):
@@ -80,10 +80,10 @@ async def create_ai_system(data: AISystemCreate, current_user: Dict = Depends(la
     if doc.get('risk_level'):
         doc['risk_level'] = doc['risk_level'].value if hasattr(doc['risk_level'], 'value') else doc['risk_level']
     
-    await db.ai_systems.insert_one(doc)
+    await _db.ai_systems.insert_one(doc)
     
-    if log_audit:
-        await log_audit(org_id or "admin", current_user['sub'], "CREATE", "ai_system", ai_system.id, {"name": ai_system.system_name})
+    if _log_audit:
+        await _log_audit(org_id or "admin", current_user['sub'], "CREATE", "ai_system", ai_system.id, {"name": ai_system.system_name})
     
     return serialize_ai_system(doc)
 
