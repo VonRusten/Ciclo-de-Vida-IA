@@ -6,6 +6,7 @@
 
 from fastapi import APIRouter, HTTPException, Depends
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
+from fastapi.responses import Response
 from motor.motor_asyncio import AsyncIOMotorDatabase
 from typing import Dict, Any, Optional, List
 from datetime import datetime, timezone
@@ -21,6 +22,7 @@ from models.unified_model import (
     serialize_ai_system, RiskLevel
 )
 from questionnaire_data import QUESTIONNAIRE_DATA, RISK_LEVELS, APPLICABLE_REGULATIONS
+from utils.pdf_generator import generate_technical_documentation_pdf
 
 router = APIRouter(prefix="/ai-systems", tags=["AI Systems"])
 security = HTTPBearer()
