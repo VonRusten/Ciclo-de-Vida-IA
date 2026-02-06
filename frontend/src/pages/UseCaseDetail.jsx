@@ -635,7 +635,7 @@ export const UseCaseDetail = () => {
           <DialogHeader>
             <DialogTitle className="text-white">Eliminar Sistema</DialogTitle>
             <DialogDescription className="text-zinc-400">
-              ¿Estás seguro de que deseas eliminar "{system.system_name}"? Esta acción eliminará toda la información del sistema, incluyendo clasificación y documentación.
+              ¿Estás seguro de que deseas eliminar &ldquo;{system.system_name}&rdquo;? Esta acción eliminará toda la información del sistema, incluyendo clasificación y documentación.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter className="gap-2">
