@@ -45,7 +45,28 @@ export const orgAPI = {
   create: (data) => api.post('/organizations', data),
 };
 
-// Use Cases
+// ============================================================
+// AI SYSTEMS (Unified Model) - Primary API for all modules
+// ============================================================
+export const aiSystemAPI = {
+  // CRUD
+  list: (params) => api.get('/ai-systems', { params }),
+  get: (id) => api.get(`/ai-systems/${id}`),
+  create: (data) => api.post('/ai-systems', data),
+  update: (id, data) => api.put(`/ai-systems/${id}`, data),
+  patch: (id, data) => api.patch(`/ai-systems/${id}`, data),
+  delete: (id) => api.delete(`/ai-systems/${id}`),
+  
+  // Classification
+  classify: (id, answers) => api.post(`/ai-systems/${id}/classify`, answers),
+  getClassification: (id) => api.get(`/ai-systems/${id}/classification`),
+  
+  // Documentation
+  updateDocumentation: (id, data) => api.post(`/ai-systems/${id}/documentation`, data),
+  getDocumentationStatus: (id) => api.get(`/ai-systems/${id}/documentation/status`),
+};
+
+// Legacy Use Cases API (kept for backward compatibility)
 export const useCaseAPI = {
   list: (params) => api.get('/use-cases', { params }),
   get: (id) => api.get(`/use-cases/${id}`),
