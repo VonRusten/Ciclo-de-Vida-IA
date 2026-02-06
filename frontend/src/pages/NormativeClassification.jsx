@@ -309,16 +309,16 @@ export const NormativeClassification = () => {
             <div className="flex justify-center gap-4 pt-4">
               <Button
                 variant="outline"
-                onClick={() => navigate(`/inventory/${selectedUseCase}`)}
+                onClick={() => navigate(`/inventory/${selectedSystem}`)}
                 className="border-zinc-700"
               >
-                Ver Caso de Uso
+                Ver Sistema
               </Button>
               <Button
-                onClick={() => navigate(`/risk/new?useCase=${selectedUseCase}`)}
+                onClick={() => navigate(`/documentation/${selectedSystem}`)}
                 className="bg-blue-500 hover:bg-blue-600"
               >
-                Evaluar Riesgos
+                Completar Documentación
                 <ArrowRight className="w-4 h-4 ml-2" />
               </Button>
             </div>
