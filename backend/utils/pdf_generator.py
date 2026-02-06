@@ -423,7 +423,7 @@ def generate_technical_documentation_pdf(system: Dict[str, Any]) -> bytes:
     if system.get('legal_review_required'):
         pdf.set_font('Helvetica', 'B', 10)
         pdf.set_text_color(200, 0, 0)
-        pdf.cell(0, 8, '⚠ REQUIERE REVISIÓN LEGAL', ln=True)
+        pdf.cell(0, 8, '!! REQUIERE REVISION LEGAL', ln=True)
     
     # Return PDF as bytes
     return bytes(pdf.output())
