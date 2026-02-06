@@ -64,6 +64,46 @@ export const aiSystemAPI = {
   // Documentation
   updateDocumentation: (id, data) => api.post(`/ai-systems/${id}/documentation`, data),
   getDocumentationStatus: (id) => api.get(`/ai-systems/${id}/documentation/status`),
+  
+  // ============ MODULAR ENTITIES ============
+  // Models
+  addModel: (systemId, data) => api.post(`/ai-systems/${systemId}/models`, data),
+  updateModel: (systemId, modelId, data) => api.put(`/ai-systems/${systemId}/models/${modelId}`, data),
+  deleteModel: (systemId, modelId) => api.delete(`/ai-systems/${systemId}/models/${modelId}`),
+  
+  // Datasets
+  addDataset: (systemId, data) => api.post(`/ai-systems/${systemId}/datasets`, data),
+  updateDataset: (systemId, datasetId, data) => api.put(`/ai-systems/${systemId}/datasets/${datasetId}`, data),
+  deleteDataset: (systemId, datasetId) => api.delete(`/ai-systems/${systemId}/datasets/${datasetId}`),
+  
+  // Metrics
+  addMetric: (systemId, data) => api.post(`/ai-systems/${systemId}/metrics`, data),
+  updateMetric: (systemId, metricId, data) => api.put(`/ai-systems/${systemId}/metrics/${metricId}`, data),
+  deleteMetric: (systemId, metricId) => api.delete(`/ai-systems/${systemId}/metrics/${metricId}`),
+  
+  // Tests
+  addTest: (systemId, data) => api.post(`/ai-systems/${systemId}/tests`, data),
+  updateTest: (systemId, testId, data) => api.put(`/ai-systems/${systemId}/tests/${testId}`, data),
+  deleteTest: (systemId, testId) => api.delete(`/ai-systems/${systemId}/tests/${testId}`),
+  
+  // Components
+  addSoftwareComponent: (systemId, data) => api.post(`/ai-systems/${systemId}/components/software`, data),
+  addHardwareComponent: (systemId, data) => api.post(`/ai-systems/${systemId}/components/hardware`, data),
+  addExternalSystem: (systemId, data) => api.post(`/ai-systems/${systemId}/components/external`, data),
+  
+  // Vulnerabilities
+  addVulnerability: (systemId, data) => api.post(`/ai-systems/${systemId}/vulnerabilities`, data),
+  
+  // Standards
+  addStandard: (systemId, data) => api.post(`/ai-systems/${systemId}/standards`, data),
+  
+  // Links/Relations
+  linkModelToDataset: (systemId, modelId, datasetId) => 
+    api.post(`/ai-systems/${systemId}/models/${modelId}/datasets/${datasetId}`),
+  linkTestToDataset: (systemId, testId, datasetId) => 
+    api.post(`/ai-systems/${systemId}/tests/${testId}/datasets/${datasetId}`),
+  linkTestToMetric: (systemId, testId, metricId) => 
+    api.post(`/ai-systems/${systemId}/tests/${testId}/metrics/${metricId}`),
 };
 
 // Legacy Use Cases API (kept for backward compatibility)
