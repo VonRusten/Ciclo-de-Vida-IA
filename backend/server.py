@@ -495,87 +495,165 @@ async def delete_use_case(use_case_id: str, current_user: Dict = Depends(get_cur
     return {"message": "Use case deleted"}
 
 # ============ NORMATIVE CLASSIFICATION ENDPOINTS ============
-AI_ACT_QUESTIONS = [
-    {
-        "id": "q1",
-        "question": "¿El sistema de IA utiliza técnicas subliminales que manipulan el comportamiento de las personas?",
-        "category": "prohibited",
-        "weight": 100
-    },
-    {
-        "id": "q2",
-        "question": "¿El sistema explota vulnerabilidades de grupos específicos (edad, discapacidad)?",
-        "category": "prohibited",
-        "weight": 100
-    },
-    {
-        "id": "q3",
-        "question": "¿El sistema se usa para scoring social por autoridades públicas?",
-        "category": "prohibited",
-        "weight": 100
-    },
-    {
-        "id": "q4",
-        "question": "¿El sistema se utiliza para identificación biométrica en tiempo real en espacios públicos?",
-        "category": "prohibited",
-        "weight": 100
-    },
-    {
-        "id": "q5",
-        "question": "¿El sistema se utiliza en infraestructuras críticas (energía, transporte, agua)?",
-        "category": "high_risk",
-        "weight": 80
-    },
-    {
-        "id": "q6",
-        "question": "¿El sistema se utiliza en educación o formación profesional para determinar acceso?",
-        "category": "high_risk",
-        "weight": 80
-    },
-    {
-        "id": "q7",
-        "question": "¿El sistema se utiliza en empleo, gestión de trabajadores o acceso al autoempleo?",
-        "category": "high_risk",
-        "weight": 80
-    },
-    {
-        "id": "q8",
-        "question": "¿El sistema se utiliza para acceso a servicios públicos esenciales o prestaciones?",
-        "category": "high_risk",
-        "weight": 80
-    },
-    {
-        "id": "q9",
-        "question": "¿El sistema se utiliza en aplicación de la ley o control migratorio?",
-        "category": "high_risk",
-        "weight": 80
-    },
-    {
-        "id": "q10",
-        "question": "¿El sistema interactúa directamente con personas naturales (chatbot, asistente)?",
-        "category": "limited",
-        "weight": 40
-    },
-    {
-        "id": "q11",
-        "question": "¿El sistema genera contenido sintético (texto, imagen, audio, video)?",
-        "category": "limited",
-        "weight": 40
-    },
-    {
-        "id": "q12",
-        "question": "¿El sistema procesa datos personales sensibles?",
-        "category": "data_protection",
-        "weight": 60
-    }
-]
+# Uses the complete questionnaire from questionnaire_data.py
 
-@api_router.get("/normative/questions")
-async def get_normative_questions(current_user: Dict = Depends(get_current_user)):
-    return AI_ACT_QUESTIONS
+@api_router.get("/normative/questionnaire")
+async def get_questionnaire(current_user: Dict = Depends(get_current_user)):
+    """Get the complete classification questionnaire structure"""
+    return {
+        "questions": QUESTIONNAIRE_DATA["questions"],
+        "startId": QUESTIONNAIRE_DATA["startId"],
+        "risk_levels": RISK_LEVELS,
+        "regulations": APPLICABLE_REGULATIONS
+    }
+
+@api_router.get("/normative/question/{question_id}")
+async def get_question(question_id: str, current_user: Dict = Depends(get_current_user)):
+    """Get a specific question by ID"""
+    for q in QUESTIONNAIRE_DATA["questions"]:
+        if q["id"] == question_id:
+            return q
+    raise HTTPException(status_code=404, detail="Question not found")
+
+@api_router.post("/normative/next-question")
+async def get_next_question(
+    current_question_id: str,
+    answer: Any,
+    current_user: Dict = Depends(get_current_user)
+):
+    """Determine the next question based on the current answer"""
+    for q in QUESTIONNAIRE_DATA["questions"]:
+        if q["id"] == current_question_id:
+            routes = q.get("routes", {})
+            
+            # Handle multi-select answers
+            if isinstance(answer, list):
+                # For multi-select, check each answer
+                for ans in answer:
+                    if str(ans) in routes:
+                        return {"next_question_id": routes[str(ans)]}
+                return {"next_question_id": routes.get("default", "END")}
+            else:
+                # Single select or text
+                next_id = routes.get(str(answer), routes.get("default", "END"))
+                return {"next_question_id": next_id}
+    
+    raise HTTPException(status_code=404, detail="Question not found")
+
+def determine_risk_level(answers: List[Dict]) -> Dict[str, Any]:
+    """
+    Analyze all answers and determine the final risk level.
+    Returns risk level, flags, and justifications.
+    """
+    risk_level = "minimal"  # Default
+    all_flags = []
+    justifications = []
+    legal_review_required = False
+    exception_applicable = False
+    applicable_regs = [APPLICABLE_REGULATIONS["ai_act"]]
+    
+    # Build a map of question_id -> question for quick lookup
+    questions_map = {q["id"]: q for q in QUESTIONNAIRE_DATA["questions"]}
+    
+    # Process each answer
+    for ans_data in answers:
+        q_id = ans_data.get("question_id")
+        answer = ans_data.get("answer")
+        
+        q = questions_map.get(q_id)
+        if not q:
+            continue
+        
+        # Check for risk determination
+        if "risk_determination" in q:
+            rd = q["risk_determination"]
+            
+            # Handle multi-select answers
+            if isinstance(answer, list):
+                answer_key = ",".join(sorted([str(a) for a in answer]))
+                if answer_key in rd:
+                    determined_risk = rd[answer_key]
+                    if RISK_LEVELS.get(determined_risk, {}).get("level", 99) < RISK_LEVELS.get(risk_level, {}).get("level", 99):
+                        risk_level = determined_risk
+                        if q.get("risk"):
+                            justifications.append(q["risk"])
+                else:
+                    # Check individual answers
+                    for ans in answer:
+                        if str(ans) in rd:
+                            determined_risk = rd[str(ans)]
+                            if RISK_LEVELS.get(determined_risk, {}).get("level", 99) < RISK_LEVELS.get(risk_level, {}).get("level", 99):
+                                risk_level = determined_risk
+                                if q.get("risk"):
+                                    justifications.append(q["risk"])
+            else:
+                if str(answer) in rd:
+                    determined_risk = rd[str(answer)]
+                    if RISK_LEVELS.get(determined_risk, {}).get("level", 99) < RISK_LEVELS.get(risk_level, {}).get("level", 99):
+                        risk_level = determined_risk
+                        if q.get("risk"):
+                            justifications.append(q["risk"])
+        
+        # Check for flags
+        if "flags" in q:
+            all_flags.extend(q["flags"])
+            if "legal_review_required" in q["flags"]:
+                legal_review_required = True
+        
+        if "risk_flags" in q:
+            rf = q["risk_flags"]
+            if isinstance(answer, list):
+                for ans in answer:
+                    if str(ans) in rf:
+                        all_flags.extend(rf[str(ans)])
+            elif str(answer) in rf:
+                all_flags.extend(rf[str(answer)])
+        
+        # Check for exceptions
+        if "exception_applicable" in q:
+            ea = q["exception_applicable"]
+            if isinstance(answer, list):
+                for ans in answer:
+                    if ea.get(str(ans)):
+                        exception_applicable = True
+            elif ea.get(str(answer)):
+                exception_applicable = True
+        
+        # Add GDPR if personal data is involved
+        if q_id == "P018_1" and answer:
+            if isinstance(answer, list) and any(a in ["1", "2", "3", "4", "5"] for a in answer):
+                if APPLICABLE_REGULATIONS["gdpr"] not in applicable_regs:
+                    applicable_regs.append(APPLICABLE_REGULATIONS["gdpr"])
+    
+    # Remove duplicates from flags
+    all_flags = list(set(all_flags))
+    
+    # Get risk level details
+    risk_details = RISK_LEVELS.get(risk_level, RISK_LEVELS["minimal"])
+    
+    # Build final justification
+    final_justification = risk_details["description"]
+    if justifications:
+        final_justification += " " + " ".join(set(justifications))
+    
+    return {
+        "risk_level": risk_level,
+        "risk_level_details": risk_details,
+        "risk_flags": all_flags,
+        "justifications": list(set(justifications)),
+        "final_justification": final_justification,
+        "legal_review_required": legal_review_required,
+        "exception_applicable": exception_applicable,
+        "applicable_regulations": applicable_regs,
+        "obligations": risk_details.get("obligations", [])
+    }
 
 @api_router.post("/normative/classify")
 async def classify_use_case(data: NormativeClassificationCreate, current_user: Dict = Depends(get_current_user)):
+    """
+    Complete classification based on all questionnaire answers.
+    Uses the Minsait questionnaire logic.
+    """
     # Get use case
     query = {"id": data.use_case_id}
     if not current_user.get('is_admin'):
@@ -585,69 +663,62 @@ async def classify_use_case(data: NormativeClassificationCreate, current_user: D
     if not use_case:
         raise HTTPException(status_code=404, detail="Use case not found")
     
-    # Calculate risk level based on answers
-    prohibited_count = 0
-    high_risk_count = 0
-    limited_count = 0
+    # Convert answers to dict format
+    answers_data = [{"question_id": a.question_id, "answer": a.answer, "justification": a.justification} for a in data.answers]
     
-    answers_dict = {a.question_id: a for a in data.answers}
-    applicable_regulations = ["AI Act (EU) 2024/1689"]
+    # Determine risk level using the complete logic
+    risk_result = determine_risk_level(answers_data)
     
-    for q in AI_ACT_QUESTIONS:
-        answer = answers_dict.get(q['id'])
-        if answer and answer.answer.lower() in ['sí', 'si', 'yes', 'true']:
-            if q['category'] == 'prohibited':
-                prohibited_count += 1
-            elif q['category'] == 'high_risk':
-                high_risk_count += 1
-            elif q['category'] == 'limited':
-                limited_count += 1
-            if q['category'] == 'data_protection':
-                applicable_regulations.append("GDPR")
-    
-    # Determine risk level
-    if prohibited_count > 0:
-        risk_level = RiskLevel.PROHIBITED
-        justification = "El sistema está PROHIBIDO bajo el AI Act. Se han identificado prácticas prohibidas."
-    elif high_risk_count > 0:
-        risk_level = RiskLevel.HIGH
-        justification = f"Sistema clasificado como ALTO RIESGO. Aplican obligaciones reforzadas del AI Act."
-    elif limited_count > 0:
-        risk_level = RiskLevel.LIMITED
-        justification = "Sistema de RIESGO LIMITADO. Aplican obligaciones de transparencia."
-    else:
-        risk_level = RiskLevel.MINIMAL
-        justification = "Sistema de RIESGO MÍNIMO. No aplican obligaciones específicas del AI Act."
-    
+    # Create classification record
     classification = NormativeClassification(
         use_case_id=data.use_case_id,
         organization_id=use_case['organization_id'],
-        answers=[a.model_dump() for a in data.answers],
-        risk_level=risk_level,
-        applicable_regulations=applicable_regulations,
-        justification=justification,
+        answers=answers_data,
+        risk_level=risk_result["risk_level"],
+        risk_level_details=risk_result["risk_level_details"],
+        applicable_regulations=risk_result["applicable_regulations"],
+        obligations=risk_result["obligations"],
+        risk_flags=risk_result["risk_flags"],
+        justification=risk_result["final_justification"],
+        legal_review_required=risk_result["legal_review_required"],
+        exception_applicable=risk_result["exception_applicable"],
         created_by=current_user['sub']
     )
     
     doc = classification.model_dump()
     doc['created_at'] = doc['created_at'].isoformat()
-    doc['risk_level'] = doc['risk_level'].value if hasattr(doc['risk_level'], 'value') else doc['risk_level']
     await db.normative_classifications.insert_one(doc)
     
-    # Update use case with risk level - create a clean copy without _id
+    # Update use case with classification results
     nc_for_update = {k: v for k, v in doc.items() if k != '_id'}
     await db.use_cases.update_one(
         {"id": data.use_case_id},
-        {"$set": {"risk_level": risk_level.value, "normative_classification": nc_for_update}}
+        {"$set": {
+            "risk_level": risk_result["risk_level"],
+            "normative_classification": nc_for_update,
+            "classification_flags": risk_result["risk_flags"]
+        }}
     )
     
     await log_audit(use_case['organization_id'], current_user['sub'], "CREATE", "normative_classification", classification.id)
-    # Return clean doc without _id
     return {k: v for k, v in doc.items() if k != '_id'}
 
 @api_router.get("/normative/classification/{use_case_id}")
 async def get_classification(use_case_id: str, current_user: Dict = Depends(get_current_user)):
+    """Get the classification for a specific use case"""
     query = {"use_case_id": use_case_id}
+    if not current_user.get('is_admin'):
+        query['organization_id'] = current_user.get('org_id')
+    
+    classification = await db.normative_classifications.find_one(query, {"_id": 0})
+    if not classification:
+        raise HTTPException(status_code=404, detail="Classification not found")
+    return classification
+
+@api_router.get("/normative/risk-levels")
+async def get_risk_levels(current_user: Dict = Depends(get_current_user)):
+    """Get all risk level definitions"""
+    return RISK_LEVELS
     if not current_user.get('is_admin'):
         query['organization_id'] = current_user.get('org_id')
     
