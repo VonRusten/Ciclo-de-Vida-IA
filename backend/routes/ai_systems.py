@@ -5,9 +5,12 @@
 # ============================================================
 
 from fastapi import APIRouter, HTTPException, Depends
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from motor.motor_asyncio import AsyncIOMotorDatabase
 from typing import Dict, Any, Optional, List
 from datetime import datetime, timezone
+import jwt
+import os
 
 from models.unified_model import (
     AISystem, AISystemCreate, AISystemUpdate, 
@@ -16,18 +19,31 @@ from models.unified_model import (
 from questionnaire_data import QUESTIONNAIRE_DATA, RISK_LEVELS, APPLICABLE_REGULATIONS
 
 router = APIRouter(prefix="/ai-systems", tags=["AI Systems"])
+security = HTTPBearer()
 
 # These will be set by server.py
-db: AsyncIOMotorDatabase = None
-get_current_user = None
-log_audit = None
+_db: AsyncIOMotorDatabase = None
+_log_audit = None
+
+# JWT Configuration
+JWT_SECRET = os.environ.get('JWT_SECRET', 'default-secret-key')
+JWT_ALGORITHM = "HS256"
 
 def init_router(database, auth_func, audit_func):
     """Initialize router with database and auth dependencies"""
-    global db, get_current_user, log_audit
-    db = database
-    get_current_user = auth_func
-    log_audit = audit_func
+    global _db, _log_audit
+    _db = database
+    _log_audit = audit_func
+
+async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(security)) -> Dict[str, Any]:
+    """Get current user from JWT token"""
+    try:
+        payload = jwt.decode(credentials.credentials, JWT_SECRET, algorithms=[JWT_ALGORITHM])
+        return payload
+    except jwt.ExpiredSignatureError:
+        raise HTTPException(status_code=401, detail="Token expired")
+    except jwt.InvalidTokenError:
+        raise HTTPException(status_code=401, detail="Invalid token")
 
 
 # ============================================================
