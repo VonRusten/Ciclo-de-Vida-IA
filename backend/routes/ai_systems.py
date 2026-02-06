@@ -11,6 +11,10 @@ from typing import Dict, Any, Optional, List
 from datetime import datetime, timezone
 import jwt
 import os
+from dotenv import load_dotenv
+
+# Load environment variables
+load_dotenv()
 
 from models.unified_model import (
     AISystem, AISystemCreate, AISystemUpdate, 
@@ -25,8 +29,8 @@ security = HTTPBearer()
 _db: AsyncIOMotorDatabase = None
 _log_audit = None
 
-# JWT Configuration
-JWT_SECRET = os.environ.get('JWT_SECRET', 'default-secret-key')
+# JWT Configuration - Load from environment
+JWT_SECRET = os.environ.get('JWT_SECRET')
 JWT_ALGORITHM = "HS256"
 
 def init_router(database, auth_func, audit_func):
@@ -42,7 +46,8 @@ async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(s
         return payload
     except jwt.ExpiredSignatureError:
         raise HTTPException(status_code=401, detail="Token expired")
-    except jwt.InvalidTokenError:
+    except jwt.InvalidTokenError as e:
+        raise HTTPException(status_code=401, detail=f"Invalid token: {str(e)}")
         raise HTTPException(status_code=401, detail="Invalid token")
 
 
