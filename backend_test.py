@@ -7,7 +7,7 @@ from datetime import datetime
 import time
 
 class AIGovOSAPITester:
-    def __init__(self, base_url="https://ai-governance-28.preview.emergentagent.com"):
+    def __init__(self, base_url="https://compliance-hub-317.preview.emergentagent.com"):
         self.base_url = base_url
         self.token = None
         self.user_id = None
