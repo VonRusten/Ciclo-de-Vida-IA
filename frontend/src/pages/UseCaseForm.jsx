@@ -236,7 +236,17 @@ export const UseCaseForm = () => {
       }
       navigate('/inventory');
     } catch (error) {
-      toast.error(error.response?.data?.detail || 'Error al guardar');
+      // Handle Pydantic validation errors (detail is an array of objects)
+      const errorDetail = error.response?.data?.detail;
+      let errorMessage = 'Error al guardar';
+      if (errorDetail) {
+        if (typeof errorDetail === 'string') {
+          errorMessage = errorDetail;
+        } else if (Array.isArray(errorDetail)) {
+          errorMessage = errorDetail.map(e => e.msg || e.message || JSON.stringify(e)).join(', ');
+        }
+      }
+      toast.error(errorMessage);
     } finally {
       setLoading(false);
     }
