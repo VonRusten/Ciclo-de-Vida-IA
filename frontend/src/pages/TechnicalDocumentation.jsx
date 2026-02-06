@@ -670,6 +670,10 @@ export const TechnicalDocumentation = () => {
               <span className="text-sm font-medium text-white">{docStatus.completion_percentage}%</span>
             </div>
           )}
+          <Button onClick={handleDownloadPdf} variant="outline" className="border-zinc-700 text-zinc-300 hover:text-white">
+            <Download className="w-4 h-4 mr-2" />
+            Exportar PDF
+          </Button>
           <Button onClick={handleSave} disabled={saving} className="bg-blue-500 hover:bg-blue-600">
             {saving ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Save className="w-4 h-4 mr-2" />}
             Guardar
