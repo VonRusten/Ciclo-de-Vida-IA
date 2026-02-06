@@ -56,9 +56,14 @@ export const useCaseAPI = {
 
 // Normative Classification
 export const normativeAPI = {
-  getQuestions: () => api.get('/normative/questions'),
+  getQuestionnaire: () => api.get('/normative/questionnaire'),
+  getQuestion: (id) => api.get(`/normative/question/${id}`),
+  getNextQuestion: (currentId, answer) => api.post('/normative/next-question', null, { 
+    params: { current_question_id: currentId, answer } 
+  }),
   classify: (data) => api.post('/normative/classify', data),
   getClassification: (useCaseId) => api.get(`/normative/classification/${useCaseId}`),
+  getRiskLevels: () => api.get('/normative/risk-levels'),
 };
 
 // Risk Assessment
