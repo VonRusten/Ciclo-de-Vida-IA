@@ -730,13 +730,6 @@ async def get_classification(use_case_id: str, current_user: Dict = Depends(get_
 async def get_risk_levels(current_user: Dict = Depends(get_current_user)):
     """Get all risk level definitions"""
     return RISK_LEVELS
-    if not current_user.get('is_admin'):
-        query['organization_id'] = current_user.get('org_id')
-    
-    classification = await db.normative_classifications.find_one(query, {"_id": 0})
-    if not classification:
-        raise HTTPException(status_code=404, detail="Classification not found")
-    return classification
 
 # ============ RISK ASSESSMENT ENDPOINTS ============
 @api_router.post("/risk-assessments")
