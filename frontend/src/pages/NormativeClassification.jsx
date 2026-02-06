@@ -199,7 +199,7 @@ export const NormativeClassification = () => {
       // Use the new unified API
       const res = await aiSystemAPI.classify(selectedSystem, formattedAnswers);
 
-      setResult(res.data);
+      setResult(res.data.classification_result);
       toast.success('Clasificación completada');
     } catch (error) {
       toast.error(error.response?.data?.detail || 'Error al clasificar');
