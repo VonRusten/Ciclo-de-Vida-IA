@@ -225,9 +225,12 @@ export const UseCaseForm = () => {
     
     setLoading(true);
     try {
-      // Clean form data: convert empty strings to null for email fields
+      // Clean form data: convert empty strings to null for optional fields
       const cleanedData = { ...formData };
+      // Convert empty strings to null for email and optional enum fields
       if (cleanedData.owner_email === '') cleanedData.owner_email = null;
+      if (cleanedData.minsait_role === '') cleanedData.minsait_role = null;
+      if (cleanedData.development_type === '') cleanedData.development_type = null;
       
       if (isEditing) {
         await aiSystemAPI.update(id, cleanedData);
