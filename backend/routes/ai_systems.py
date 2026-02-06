@@ -470,6 +470,36 @@ async def get_documentation_status(system_id: str, current_user: Dict = Depends(
 
 
 # ============================================================
+# PDF GENERATION
+# ============================================================
+@router.get("/{system_id}/pdf")
+async def generate_pdf(system_id: str, current_user: Dict = Depends(get_current_user)):
+    """Generate a PDF document of the technical documentation"""
+    query = {"id": system_id}
+    if not current_user.get('is_admin'):
+        query['organization_id'] = current_user.get('org_id')
+    
+    system = await _db.ai_systems.find_one(query, {"_id": 0})
+    if not system:
+        raise HTTPException(status_code=404, detail="AI System not found")
+    
+    # Generate PDF
+    pdf_bytes = generate_technical_documentation_pdf(system)
+    
+    # Create filename
+    filename = f"DocumentacionTecnica_{system.get('system_name', 'Sistema').replace(' ', '_')}_{datetime.now().strftime('%Y%m%d')}.pdf"
+    
+    return Response(
+        content=pdf_bytes,
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": f"attachment; filename={filename}"
+        }
+    )
+
+
+
+# ============================================================
 # MODULAR ENTITY MANAGEMENT
 # ============================================================
 # These endpoints manage individual entities within a system
