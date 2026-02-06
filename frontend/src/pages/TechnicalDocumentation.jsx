@@ -66,7 +66,6 @@ export const TechnicalDocumentation = () => {
   const [activeSection, setActiveSection] = useState('provider');
   const [docStatus, setDocStatus] = useState(null);
   
-  // Form data for documentation fields
   const [formData, setFormData] = useState({
     // Provider Info
     provider_legal_name: '',
@@ -135,14 +134,6 @@ export const TechnicalDocumentation = () => {
     main_limitations: '',
   });
 
-  useEffect(() => {
-    if (systemId) {
-      fetchData();
-    } else {
-      setLoading(false);
-    }
-  }, [systemId]);
-
   const fetchData = async () => {
     try {
       const [sysRes, statusRes] = await Promise.all([
@@ -209,6 +200,14 @@ export const TechnicalDocumentation = () => {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    if (systemId) {
+      fetchData();
+    } else {
+      setLoading(false);
+    }
+  }, [systemId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleChange = (field, value) => {
     setFormData(prev => ({ ...prev, [field]: value }));
