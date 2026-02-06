@@ -465,3 +465,392 @@ async def get_documentation_status(system_id: str, current_user: Dict = Depends(
         "documentation_date": system.get('documentation_date'),
         "documentation_by": system.get('documentation_by')
     }
+
+
+# ============================================================
+# MODULAR ENTITY MANAGEMENT
+# ============================================================
+# These endpoints manage individual entities within a system
+# following the modular data architecture
+
+async def _get_system(system_id: str, current_user: Dict) -> dict:
+    """Helper to get a system with proper authorization"""
+    query = {"id": system_id}
+    if not current_user.get('is_admin'):
+        query['organization_id'] = current_user.get('org_id')
+    system = await _db.ai_systems.find_one(query, {"_id": 0})
+    if not system:
+        raise HTTPException(status_code=404, detail="AI System not found")
+    return system
+
+
+# ========== MODELS ==========
+@router.post("/{system_id}/models")
+async def add_model(system_id: str, model: Dict[str, Any], current_user: Dict = Depends(get_current_user)):
+    """Add an AI model to the system"""
+    system = await _get_system(system_id, current_user)
+    
+    import uuid
+    model['id'] = model.get('id') or str(uuid.uuid4())[:8]
+    
+    await _db.ai_systems.update_one(
+        {"id": system_id},
+        {"$push": {"ai_models": model}, "$set": {"updated_at": datetime.now(timezone.utc).isoformat()}}
+    )
+    return {"message": "Model added", "model_id": model['id']}
+
+
+@router.put("/{system_id}/models/{model_id}")
+async def update_model(system_id: str, model_id: str, model: Dict[str, Any], current_user: Dict = Depends(get_current_user)):
+    """Update an AI model in the system"""
+    system = await _get_system(system_id, current_user)
+    
+    models = system.get('ai_models', [])
+    updated = False
+    for i, m in enumerate(models):
+        if m.get('id') == model_id:
+            model['id'] = model_id
+            models[i] = model
+            updated = True
+            break
+    
+    if not updated:
+        raise HTTPException(status_code=404, detail="Model not found")
+    
+    await _db.ai_systems.update_one(
+        {"id": system_id},
+        {"$set": {"ai_models": models, "updated_at": datetime.now(timezone.utc).isoformat()}}
+    )
+    return {"message": "Model updated"}
+
+
+@router.delete("/{system_id}/models/{model_id}")
+async def delete_model(system_id: str, model_id: str, current_user: Dict = Depends(get_current_user)):
+    """Delete an AI model from the system"""
+    await _get_system(system_id, current_user)
+    
+    await _db.ai_systems.update_one(
+        {"id": system_id},
+        {"$pull": {"ai_models": {"id": model_id}}, "$set": {"updated_at": datetime.now(timezone.utc).isoformat()}}
+    )
+    return {"message": "Model deleted"}
+
+
+# ========== DATASETS ==========
+@router.post("/{system_id}/datasets")
+async def add_dataset(system_id: str, dataset: Dict[str, Any], current_user: Dict = Depends(get_current_user)):
+    """Add a dataset to the system"""
+    await _get_system(system_id, current_user)
+    
+    import uuid
+    dataset['id'] = dataset.get('id') or str(uuid.uuid4())[:8]
+    
+    await _db.ai_systems.update_one(
+        {"id": system_id},
+        {"$push": {"datasets": dataset}, "$set": {"updated_at": datetime.now(timezone.utc).isoformat()}}
+    )
+    return {"message": "Dataset added", "dataset_id": dataset['id']}
+
+
+@router.put("/{system_id}/datasets/{dataset_id}")
+async def update_dataset(system_id: str, dataset_id: str, dataset: Dict[str, Any], current_user: Dict = Depends(get_current_user)):
+    """Update a dataset in the system"""
+    system = await _get_system(system_id, current_user)
+    
+    datasets = system.get('datasets', [])
+    updated = False
+    for i, d in enumerate(datasets):
+        if d.get('id') == dataset_id:
+            dataset['id'] = dataset_id
+            datasets[i] = dataset
+            updated = True
+            break
+    
+    if not updated:
+        raise HTTPException(status_code=404, detail="Dataset not found")
+    
+    await _db.ai_systems.update_one(
+        {"id": system_id},
+        {"$set": {"datasets": datasets, "updated_at": datetime.now(timezone.utc).isoformat()}}
+    )
+    return {"message": "Dataset updated"}
+
+
+@router.delete("/{system_id}/datasets/{dataset_id}")
+async def delete_dataset(system_id: str, dataset_id: str, current_user: Dict = Depends(get_current_user)):
+    """Delete a dataset from the system"""
+    await _get_system(system_id, current_user)
+    
+    await _db.ai_systems.update_one(
+        {"id": system_id},
+        {"$pull": {"datasets": {"id": dataset_id}}, "$set": {"updated_at": datetime.now(timezone.utc).isoformat()}}
+    )
+    return {"message": "Dataset deleted"}
+
+
+# ========== METRICS ==========
+@router.post("/{system_id}/metrics")
+async def add_metric(system_id: str, metric: Dict[str, Any], current_user: Dict = Depends(get_current_user)):
+    """Add a metric to the system"""
+    await _get_system(system_id, current_user)
+    
+    import uuid
+    metric['id'] = metric.get('id') or str(uuid.uuid4())[:8]
+    
+    await _db.ai_systems.update_one(
+        {"id": system_id},
+        {"$push": {"metrics": metric}, "$set": {"updated_at": datetime.now(timezone.utc).isoformat()}}
+    )
+    return {"message": "Metric added", "metric_id": metric['id']}
+
+
+@router.put("/{system_id}/metrics/{metric_id}")
+async def update_metric(system_id: str, metric_id: str, metric: Dict[str, Any], current_user: Dict = Depends(get_current_user)):
+    """Update a metric in the system"""
+    system = await _get_system(system_id, current_user)
+    
+    metrics = system.get('metrics', [])
+    updated = False
+    for i, m in enumerate(metrics):
+        if m.get('id') == metric_id:
+            metric['id'] = metric_id
+            metrics[i] = metric
+            updated = True
+            break
+    
+    if not updated:
+        raise HTTPException(status_code=404, detail="Metric not found")
+    
+    await _db.ai_systems.update_one(
+        {"id": system_id},
+        {"$set": {"metrics": metrics, "updated_at": datetime.now(timezone.utc).isoformat()}}
+    )
+    return {"message": "Metric updated"}
+
+
+@router.delete("/{system_id}/metrics/{metric_id}")
+async def delete_metric(system_id: str, metric_id: str, current_user: Dict = Depends(get_current_user)):
+    """Delete a metric from the system"""
+    await _get_system(system_id, current_user)
+    
+    await _db.ai_systems.update_one(
+        {"id": system_id},
+        {"$pull": {"metrics": {"id": metric_id}}, "$set": {"updated_at": datetime.now(timezone.utc).isoformat()}}
+    )
+    return {"message": "Metric deleted"}
+
+
+# ========== TESTS/ENSAYOS ==========
+@router.post("/{system_id}/tests")
+async def add_test(system_id: str, test: Dict[str, Any], current_user: Dict = Depends(get_current_user)):
+    """Add a test/ensayo to the system"""
+    await _get_system(system_id, current_user)
+    
+    import uuid
+    test['id'] = test.get('id') or str(uuid.uuid4())[:8]
+    
+    await _db.ai_systems.update_one(
+        {"id": system_id},
+        {"$push": {"tests": test}, "$set": {"updated_at": datetime.now(timezone.utc).isoformat()}}
+    )
+    return {"message": "Test added", "test_id": test['id']}
+
+
+@router.put("/{system_id}/tests/{test_id}")
+async def update_test(system_id: str, test_id: str, test: Dict[str, Any], current_user: Dict = Depends(get_current_user)):
+    """Update a test in the system"""
+    system = await _get_system(system_id, current_user)
+    
+    tests = system.get('tests', [])
+    updated = False
+    for i, t in enumerate(tests):
+        if t.get('id') == test_id:
+            test['id'] = test_id
+            tests[i] = test
+            updated = True
+            break
+    
+    if not updated:
+        raise HTTPException(status_code=404, detail="Test not found")
+    
+    await _db.ai_systems.update_one(
+        {"id": system_id},
+        {"$set": {"tests": tests, "updated_at": datetime.now(timezone.utc).isoformat()}}
+    )
+    return {"message": "Test updated"}
+
+
+@router.delete("/{system_id}/tests/{test_id}")
+async def delete_test(system_id: str, test_id: str, current_user: Dict = Depends(get_current_user)):
+    """Delete a test from the system"""
+    await _get_system(system_id, current_user)
+    
+    await _db.ai_systems.update_one(
+        {"id": system_id},
+        {"$pull": {"tests": {"id": test_id}}, "$set": {"updated_at": datetime.now(timezone.utc).isoformat()}}
+    )
+    return {"message": "Test deleted"}
+
+
+# ========== COMPONENTS ==========
+@router.post("/{system_id}/components/software")
+async def add_software_component(system_id: str, component: Dict[str, Any], current_user: Dict = Depends(get_current_user)):
+    """Add a software component to the system"""
+    await _get_system(system_id, current_user)
+    
+    import uuid
+    component['id'] = component.get('id') or str(uuid.uuid4())[:8]
+    
+    await _db.ai_systems.update_one(
+        {"id": system_id},
+        {"$push": {"software_components": component}, "$set": {"updated_at": datetime.now(timezone.utc).isoformat()}}
+    )
+    return {"message": "Software component added", "component_id": component['id']}
+
+
+@router.post("/{system_id}/components/hardware")
+async def add_hardware_component(system_id: str, component: Dict[str, Any], current_user: Dict = Depends(get_current_user)):
+    """Add a hardware component to the system"""
+    await _get_system(system_id, current_user)
+    
+    import uuid
+    component['id'] = component.get('id') or str(uuid.uuid4())[:8]
+    
+    await _db.ai_systems.update_one(
+        {"id": system_id},
+        {"$push": {"hardware_components": component}, "$set": {"updated_at": datetime.now(timezone.utc).isoformat()}}
+    )
+    return {"message": "Hardware component added", "component_id": component['id']}
+
+
+@router.post("/{system_id}/components/external")
+async def add_external_system(system_id: str, component: Dict[str, Any], current_user: Dict = Depends(get_current_user)):
+    """Add an external system to the system"""
+    await _get_system(system_id, current_user)
+    
+    import uuid
+    component['id'] = component.get('id') or str(uuid.uuid4())[:8]
+    
+    await _db.ai_systems.update_one(
+        {"id": system_id},
+        {"$push": {"external_systems": component}, "$set": {"updated_at": datetime.now(timezone.utc).isoformat()}}
+    )
+    return {"message": "External system added", "component_id": component['id']}
+
+
+# ========== VULNERABILITIES ==========
+@router.post("/{system_id}/vulnerabilities")
+async def add_vulnerability(system_id: str, vulnerability: Dict[str, Any], current_user: Dict = Depends(get_current_user)):
+    """Add a vulnerability to the system"""
+    await _get_system(system_id, current_user)
+    
+    import uuid
+    vulnerability['id'] = vulnerability.get('id') or str(uuid.uuid4())[:8]
+    
+    await _db.ai_systems.update_one(
+        {"id": system_id},
+        {"$push": {"vulnerabilities": vulnerability}, "$set": {"updated_at": datetime.now(timezone.utc).isoformat()}}
+    )
+    return {"message": "Vulnerability added", "vulnerability_id": vulnerability['id']}
+
+
+# ========== STANDARDS ==========
+@router.post("/{system_id}/standards")
+async def add_standard(system_id: str, standard: Dict[str, Any], current_user: Dict = Depends(get_current_user)):
+    """Add a harmonized standard to the system"""
+    await _get_system(system_id, current_user)
+    
+    import uuid
+    standard['id'] = standard.get('id') or str(uuid.uuid4())[:8]
+    
+    await _db.ai_systems.update_one(
+        {"id": system_id},
+        {"$push": {"harmonized_standards": standard}, "$set": {"updated_at": datetime.now(timezone.utc).isoformat()}}
+    )
+    return {"message": "Standard added", "standard_id": standard['id']}
+
+
+# ========== LINK MODEL TO DATASETS ==========
+@router.post("/{system_id}/models/{model_id}/datasets/{dataset_id}")
+async def link_model_to_dataset(system_id: str, model_id: str, dataset_id: str, current_user: Dict = Depends(get_current_user)):
+    """Link a dataset to a model"""
+    system = await _get_system(system_id, current_user)
+    
+    # Find the model and add dataset_id to its dataset_ids
+    models = system.get('ai_models', [])
+    updated = False
+    for i, m in enumerate(models):
+        if m.get('id') == model_id:
+            if 'dataset_ids' not in m:
+                m['dataset_ids'] = []
+            if dataset_id not in m['dataset_ids']:
+                m['dataset_ids'].append(dataset_id)
+            models[i] = m
+            updated = True
+            break
+    
+    if not updated:
+        raise HTTPException(status_code=404, detail="Model not found")
+    
+    await _db.ai_systems.update_one(
+        {"id": system_id},
+        {"$set": {"ai_models": models, "updated_at": datetime.now(timezone.utc).isoformat()}}
+    )
+    return {"message": "Dataset linked to model"}
+
+
+# ========== LINK TEST TO DATASETS ==========
+@router.post("/{system_id}/tests/{test_id}/datasets/{dataset_id}")
+async def link_test_to_dataset(system_id: str, test_id: str, dataset_id: str, current_user: Dict = Depends(get_current_user)):
+    """Link a dataset to a test"""
+    system = await _get_system(system_id, current_user)
+    
+    tests = system.get('tests', [])
+    updated = False
+    for i, t in enumerate(tests):
+        if t.get('id') == test_id:
+            if 'dataset_ids' not in t:
+                t['dataset_ids'] = []
+            if dataset_id not in t['dataset_ids']:
+                t['dataset_ids'].append(dataset_id)
+            tests[i] = t
+            updated = True
+            break
+    
+    if not updated:
+        raise HTTPException(status_code=404, detail="Test not found")
+    
+    await _db.ai_systems.update_one(
+        {"id": system_id},
+        {"$set": {"tests": tests, "updated_at": datetime.now(timezone.utc).isoformat()}}
+    )
+    return {"message": "Dataset linked to test"}
+
+
+# ========== LINK TEST TO METRICS ==========
+@router.post("/{system_id}/tests/{test_id}/metrics/{metric_id}")
+async def link_test_to_metric(system_id: str, test_id: str, metric_id: str, current_user: Dict = Depends(get_current_user)):
+    """Link a metric to a test"""
+    system = await _get_system(system_id, current_user)
+    
+    tests = system.get('tests', [])
+    updated = False
+    for i, t in enumerate(tests):
+        if t.get('id') == test_id:
+            if 'metric_ids' not in t:
+                t['metric_ids'] = []
+            if metric_id not in t['metric_ids']:
+                t['metric_ids'].append(metric_id)
+            tests[i] = t
+            updated = True
+            break
+    
+    if not updated:
+        raise HTTPException(status_code=404, detail="Test not found")
+    
+    await _db.ai_systems.update_one(
+        {"id": system_id},
+        {"$set": {"tests": tests, "updated_at": datetime.now(timezone.utc).isoformat()}}
+    )
+    return {"message": "Metric linked to test"}
+
