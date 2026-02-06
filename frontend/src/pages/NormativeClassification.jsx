@@ -183,8 +183,8 @@ export const NormativeClassification = () => {
   };
 
   const handleSubmit = async () => {
-    if (!selectedUseCase) {
-      toast.error('Selecciona un caso de uso');
+    if (!selectedSystem) {
+      toast.error('Selecciona un sistema de IA');
       return;
     }
 
@@ -196,10 +196,8 @@ export const NormativeClassification = () => {
         justification: data.justification,
       }));
 
-      const res = await normativeAPI.classify({
-        use_case_id: selectedUseCase,
-        answers: formattedAnswers,
-      });
+      // Use the new unified API
+      const res = await aiSystemAPI.classify(selectedSystem, formattedAnswers);
 
       setResult(res.data);
       toast.success('Clasificación completada');
