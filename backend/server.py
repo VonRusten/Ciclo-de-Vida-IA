@@ -1043,7 +1043,11 @@ async def assign_user_to_org(user_id: str, org_id: str, current_user: Dict = Dep
 async def root():
     return {"message": "AIGovOS API v1.0", "status": "running"}
 
-# Include router
+# Initialize AI Systems router with dependencies
+ai_systems_router.init_router(db, get_current_user, log_audit)
+
+# Include routers
+api_router.include_router(ai_systems_router.router)
 app.include_router(api_router)
 
 app.add_middleware(
