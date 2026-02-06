@@ -120,14 +120,30 @@ class TokenResponse(BaseModel):
     token_type: str = "bearer"
     user: UserResponse
 
-# Use Case Models
+# Use Case Models - Enhanced with Minsait Questionnaire fields
 class UseCaseBase(BaseModel):
+    # Basic info (from inventory questions)
     name: str
     description: str
-    business_unit: str
+    owner_name: Optional[str] = None
+    owner_email: Optional[str] = None
+    
+    # Organizational scope
+    organization_scope: Optional[str] = None  # all_companies / specific_companies
+    business_units: List[str] = []
+    geographic_regions: List[str] = []  # Global, EMEA, NA, LATAM, APAC
+    legal_entity: Optional[str] = None
+    business_process: Optional[str] = None
+    
+    # Technical info
     ai_system_type: AISystemType
+    is_third_party: Optional[bool] = None
+    is_own_development: Optional[bool] = None
+    development_type: Optional[str] = None  # internal, external_support, turnkey, undecided
     provider: Optional[str] = None
     model_name: Optional[str] = None
+    
+    # Status
     status: UseCaseStatus = UseCaseStatus.IDEATION
     purpose: str
     data_types: List[str] = []
